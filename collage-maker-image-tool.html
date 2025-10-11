@@ -1,0 +1,1080 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Collage Maker | Multi-Tool Website</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/fabric.js/5.3.0/fabric.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/compressorjs/1.1.1/compressor.min.js"></script>
+    <style>
+        :root {
+            --primary-blue: #2196F3;
+            --bright-blue: #03A9F4;
+            --light-blue: #E3F2FD;
+            --white: #FFFFFF;
+            --dark-blue: #1976D2;
+            --gray: #F5F5F5;
+            --text-dark: #333333;
+            --shadow: 0 4px 12px rgba(33, 150, 243, 0.15);
+            --border-radius: 12px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--white);
+            color: var(--text-dark);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, var(--primary-blue), var(--bright-blue));
+            color: var(--white);
+            border-radius: var(--border-radius);
+            margin-bottom: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 300px;
+            gap: 30px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .preview-section {
+            background-color: var(--light-blue);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            height: 600px;
+        }
+
+        .preview-title {
+            font-size: 1.2rem;
+            margin-bottom: 15px;
+            color: var(--primary-blue);
+            text-align: center;
+        }
+
+        .preview-container {
+            flex: 1;
+            background-color: var(--white);
+            border-radius: 8px;
+            overflow: hidden;
+            position: relative;
+            border: 2px dashed var(--primary-blue);
+        }
+
+        #collageCanvas {
+            width: 100%;
+            height: 100%;
+        }
+
+        .placeholder-text {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #999;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .controls-section {
+            background-color: var(--light-blue);
+            padding: 25px;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow);
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+
+        .control-group {
+            background-color: var(--white);
+            padding: 15px;
+            border-radius: var(--border-radius);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .control-title {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--primary-blue);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 50px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            box-shadow: 0 4px 8px rgba(33, 150, 243, 0.3);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--dark-blue);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 12px rgba(33, 150, 243, 0.4);
+        }
+
+        .btn-outline {
+            background-color: transparent;
+            color: var(--primary-blue);
+            border: 2px solid var(--primary-blue);
+        }
+
+        .btn-outline:hover {
+            background-color: var(--light-blue);
+        }
+
+        .upload-area {
+            border: 3px dashed var(--primary-blue);
+            border-radius: var(--border-radius);
+            padding: 30px 20px;
+            margin: 10px 0;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .upload-area:hover {
+            background-color: rgba(33, 150, 243, 0.05);
+        }
+
+        .upload-area i {
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+            margin-bottom: 10px;
+        }
+
+        .upload-text {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+
+        .file-types {
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .layout-options {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+        }
+
+        .layout-option {
+            aspect-ratio: 1;
+            border: 2px solid var(--primary-blue);
+            border-radius: 8px;
+            cursor: pointer;
+            display: flex;
+            flex-wrap: wrap;
+            padding: 3px;
+            transition: all 0.3s ease;
+        }
+
+        .layout-option:hover {
+            background-color: var(--light-blue);
+        }
+
+        .layout-option.active {
+            background-color: var(--primary-blue);
+        }
+
+        .layout-cell {
+            background-color: var(--white);
+            border: 1px solid var(--primary-blue);
+            flex: 1 1 45%;
+            margin: 1px;
+        }
+
+        .slider-control {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+        }
+
+        .slider-label {
+            font-weight: 600;
+            min-width: 100px;
+        }
+
+        .slider {
+            flex: 1;
+            -webkit-appearance: none;
+            height: 8px;
+            border-radius: 4px;
+            background: var(--white);
+            outline: none;
+            border: 1px solid #ddd;
+        }
+
+        .slider::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            background: var(--primary-blue);
+            cursor: pointer;
+        }
+
+        .color-picker {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .color-input {
+            width: 50px;
+            height: 40px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+        }
+
+        .action-buttons {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .image-list {
+            max-height: 150px;
+            overflow-y: auto;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            padding: 10px;
+            background-color: var(--white);
+        }
+
+        .image-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .image-item:last-child {
+            border-bottom: none;
+        }
+
+        .image-thumb {
+            width: 40px;
+            height: 40px;
+            object-fit: cover;
+            border-radius: 4px;
+        }
+
+        .image-name {
+            flex: 1;
+            font-size: 0.9rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .image-remove {
+            color: #f44336;
+            cursor: pointer;
+        }
+
+        .error-message {
+            background-color: #ffebee;
+            color: #c62828;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .success-message {
+            background-color: #e8f5e9;
+            color: #2e7d32;
+            padding: 12px;
+            border-radius: 8px;
+            margin: 10px 0;
+            display: none;
+        }
+
+        .progress-container {
+            margin-top: 20px;
+            display: none;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: var(--white);
+            border-radius: 5px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-blue);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        .progress-text {
+            text-align: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+            color: var(--primary-blue);
+        }
+
+        footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 30px;
+            color: #666;
+            font-size: 0.9rem;
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+        }
+
+        .tooltip .tooltiptext {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--text-dark);
+            color: var(--white);
+            text-align: center;
+            border-radius: 6px;
+            padding: 8px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.8rem;
+        }
+
+        .tooltip:hover .tooltiptext {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        @media (max-width: 768px) {
+            .layout-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .preview-section {
+                height: 400px;
+            }
+            
+            .controls-section {
+                max-height: none;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1><i class="fas fa-th-large"></i> Collage Maker</h1>
+            <p class="subtitle">Create beautiful collages from your photos in seconds</p>
+        </header>
+
+        <div class="main-content">
+            <section class="preview-section">
+                <h3 class="preview-title">Collage Preview</h3>
+                <div class="preview-container">
+                    <canvas id="collageCanvas"></canvas>
+                    <p class="placeholder-text" id="placeholderText">Upload images and select a layout to start creating your collage</p>
+                </div>
+            </section>
+
+            <section class="controls-section">
+                <div class="control-group">
+                    <h3 class="control-title"><i class="fas fa-upload"></i> Upload Images</h3>
+                    <div class="upload-area" id="uploadArea">
+                        <i class="fas fa-cloud-upload-alt"></i>
+                        <p class="upload-text">Drag & Drop your images here</p>
+                        <p class="file-types">Supports JPG, PNG, and WebP formats</p>
+                        <p>or</p>
+                        <button class="btn btn-primary" id="uploadBtn">
+                            <i class="fas fa-file-upload"></i> Choose Images
+                        </button>
+                    </div>
+                    <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp" multiple style="display: none;">
+                    
+                    <div class="error-message" id="errorMessage"></div>
+                    <div class="success-message" id="successMessage"></div>
+                    
+                    <div class="image-list" id="imageList">
+                        <!-- Uploaded images will appear here -->
+                    </div>
+                </div>
+
+                <div class="control-group">
+                    <h3 class="control-title"><i class="fas fa-th"></i> Layout Options</h3>
+                    <div class="layout-options">
+                        <div class="layout-option" data-layout="1x1">
+                            <div class="layout-cell" style="flex-basis: 100%;"></div>
+                        </div>
+                        <div class="layout-option" data-layout="2x1">
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                        </div>
+                        <div class="layout-option" data-layout="1x2">
+                            <div class="layout-cell" style="flex-basis: 100%;"></div>
+                            <div class="layout-cell" style="flex-basis: 100%;"></div>
+                        </div>
+                        <div class="layout-option active" data-layout="2x2">
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                        </div>
+                        <div class="layout-option" data-layout="3x2">
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                        </div>
+                        <div class="layout-option" data-layout="3x3">
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                            <div class="layout-cell"></div>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-outline" id="applyLayoutBtn" style="margin-top: 15px; width: 100%;">
+                        <i class="fas fa-magic"></i> Apply Layout
+                    </button>
+                </div>
+
+                <div class="control-group">
+                    <h3 class="control-title"><i class="fas fa-sliders-h"></i> Customization</h3>
+                    
+                    <div class="slider-control">
+                        <span class="slider-label">Spacing:</span>
+                        <input type="range" min="0" max="50" value="10" class="slider" id="spacingSlider">
+                        <span id="spacingValue">10px</span>
+                    </div>
+                    
+                    <div class="slider-control">
+                        <span class="slider-label">Border Radius:</span>
+                        <input type="range" min="0" max="30" value="5" class="slider" id="radiusSlider">
+                        <span id="radiusValue">5px</span>
+                    </div>
+                    
+                    <div class="slider-control">
+                        <span class="slider-label">Background:</span>
+                        <div class="color-picker">
+                            <input type="color" id="backgroundColor" class="color-input" value="#ffffff">
+                            <span id="colorValue">#FFFFFF</span>
+                        </div>
+                    </div>
+                    
+                    <button class="btn btn-outline" id="applyCustomizationBtn" style="margin-top: 10px; width: 100%;">
+                        <i class="fas fa-paint-brush"></i> Apply Customization
+                    </button>
+                </div>
+
+                <div class="control-group">
+                    <h3 class="control-title"><i class="fas fa-cogs"></i> Actions</h3>
+                    <div class="action-buttons">
+                        <button class="btn btn-primary" id="downloadBtn" disabled>
+                            <i class="fas fa-download"></i> Download Collage
+                        </button>
+                        <button class="btn btn-outline" id="resetBtn">
+                            <i class="fas fa-trash"></i> Reset Collage
+                        </button>
+                    </div>
+                    
+                    <div class="progress-container" id="progressContainer">
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                        <p class="progress-text" id="progressText">Processing collage...</p>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <footer>
+            <p>Create and download your personalized collage instantly.</p>
+        </footer>
+    </div>
+
+    <script>
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileInput = document.getElementById('fileInput');
+        const collageCanvas = document.getElementById('collageCanvas');
+        const placeholderText = document.getElementById('placeholderText');
+        const imageList = document.getElementById('imageList');
+        const layoutOptions = document.querySelectorAll('.layout-option');
+        const applyLayoutBtn = document.getElementById('applyLayoutBtn');
+        const spacingSlider = document.getElementById('spacingSlider');
+        const spacingValue = document.getElementById('spacingValue');
+        const radiusSlider = document.getElementById('radiusSlider');
+        const radiusValue = document.getElementById('radiusValue');
+        const backgroundColor = document.getElementById('backgroundColor');
+        const colorValue = document.getElementById('colorValue');
+        const applyCustomizationBtn = document.getElementById('applyCustomizationBtn');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const progressContainer = document.getElementById('progressContainer');
+        const progressFill = document.getElementById('progressFill');
+        const progressText = document.getElementById('progressText');
+        const errorMessage = document.getElementById('errorMessage');
+        const successMessage = document.getElementById('successMessage');
+
+        // Fabric.js canvas setup
+        const canvas = new fabric.Canvas('collageCanvas', {
+            selection: true,
+            preserveObjectStacking: true
+        });
+
+        // State variables
+        let uploadedImages = [];
+        let currentLayout = '2x2';
+        let spacing = 10;
+        let borderRadius = 5;
+        let bgColor = '#ffffff';
+
+        // Initialize the tool
+        function init() {
+            // Set canvas dimensions
+            updateCanvasSize();
+            
+            // Set up event listeners
+            setupEventListeners();
+            
+            // Set initial layout as active
+            setActiveLayout('2x2');
+        }
+
+        function setupEventListeners() {
+            // Upload events
+            uploadArea.addEventListener('click', () => fileInput.click());
+            uploadBtn.addEventListener('click', () => fileInput.click());
+            fileInput.addEventListener('change', handleFileUpload);
+            
+            // Drag and drop events
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = 'rgba(33, 150, 243, 0.1)';
+            });
+            
+            uploadArea.addEventListener('dragleave', () => {
+                uploadArea.style.backgroundColor = '';
+            });
+            
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.style.backgroundColor = '';
+                
+                if (e.dataTransfer.files.length) {
+                    fileInput.files = e.dataTransfer.files;
+                    handleFileUpload();
+                }
+            });
+            
+            // Layout events
+            layoutOptions.forEach(option => {
+                option.addEventListener('click', () => {
+                    const layout = option.getAttribute('data-layout');
+                    setActiveLayout(layout);
+                });
+            });
+            
+            applyLayoutBtn.addEventListener('click', applyLayout);
+            
+            // Customization events
+            spacingSlider.addEventListener('input', updateSpacing);
+            radiusSlider.addEventListener('input', updateBorderRadius);
+            backgroundColor.addEventListener('input', updateBackgroundColor);
+            applyCustomizationBtn.addEventListener('click', applyCustomization);
+            
+            // Action events
+            downloadBtn.addEventListener('click', downloadCollage);
+            resetBtn.addEventListener('click', resetCollage);
+            
+            // Window resize
+            window.addEventListener('resize', updateCanvasSize);
+        }
+
+        function handleFileUpload() {
+            const files = fileInput.files;
+            
+            if (!files.length) return;
+            
+            // Validate files
+            for (let i = 0; i < files.length; i++) {
+                const file = files[i];
+                
+                // Validate file type
+                const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
+                if (!validTypes.includes(file.type)) {
+                    showError(`"${file.name}" is not a supported image format. Please use JPG, PNG, or WebP.`);
+                    continue;
+                }
+                
+                // Validate file size (max 5MB)
+                if (file.size > 5 * 1024 * 1024) {
+                    showError(`"${file.name}" exceeds 5MB limit. Please choose a smaller image.`);
+                    continue;
+                }
+                
+                // Process the file
+                processImageFile(file);
+            }
+            
+            // Clear file input
+            fileInput.value = '';
+        }
+
+        function processImageFile(file) {
+            const reader = new FileReader();
+            
+            reader.onload = function(e) {
+                const img = new Image();
+                img.onload = function() {
+                    // Add to uploaded images array
+                    const imageData = {
+                        id: Date.now() + Math.random(),
+                        name: file.name,
+                        src: e.target.result,
+                        width: img.width,
+                        height: img.height
+                    };
+                    
+                    uploadedImages.push(imageData);
+                    
+                    // Update UI
+                    updateImageList();
+                    hideError();
+                    
+                    if (uploadedImages.length === 1) {
+                        showSuccess('Image uploaded successfully! Select a layout to create your collage.');
+                    } else {
+                        showSuccess(`Added ${file.name} to your collage.`);
+                    }
+                    
+                    // Enable download button if we have images
+                    if (uploadedImages.length > 0) {
+                        downloadBtn.disabled = false;
+                    }
+                };
+                img.src = e.target.result;
+            };
+            
+            reader.readAsDataURL(file);
+        }
+
+        function updateImageList() {
+            imageList.innerHTML = '';
+            
+            uploadedImages.forEach((image, index) => {
+                const imageItem = document.createElement('div');
+                imageItem.className = 'image-item';
+                
+                imageItem.innerHTML = `
+                    <img src="${image.src}" class="image-thumb" alt="${image.name}">
+                    <span class="image-name">${image.name}</span>
+                    <i class="fas fa-times image-remove" data-index="${index}"></i>
+                `;
+                
+                imageList.appendChild(imageItem);
+            });
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.image-remove').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const index = parseInt(this.getAttribute('data-index'));
+                    removeImage(index);
+                });
+            });
+        }
+
+        function removeImage(index) {
+            uploadedImages.splice(index, 1);
+            updateImageList();
+            
+            if (uploadedImages.length === 0) {
+                downloadBtn.disabled = true;
+                placeholderText.style.display = 'block';
+                canvas.clear();
+            } else {
+                // Reapply layout with remaining images
+                applyLayout();
+            }
+        }
+
+        function setActiveLayout(layout) {
+            // Update UI
+            layoutOptions.forEach(option => {
+                if (option.getAttribute('data-layout') === layout) {
+                    option.classList.add('active');
+                } else {
+                    option.classList.remove('active');
+                }
+            });
+            
+            // Update current layout
+            currentLayout = layout;
+        }
+
+        function applyLayout() {
+            if (uploadedImages.length === 0) {
+                showError('Please upload at least one image to create a collage.');
+                return;
+            }
+            
+            // Clear canvas
+            canvas.clear();
+            
+            // Hide placeholder
+            placeholderText.style.display = 'none';
+            
+            // Set background color
+            canvas.setBackgroundColor(bgColor, canvas.renderAll.bind(canvas));
+            
+            // Calculate layout dimensions
+            const layout = currentLayout.split('x');
+            const rows = parseInt(layout[0]);
+            const cols = parseInt(layout[1]);
+            
+            // Calculate cell dimensions
+            const canvasWidth = canvas.getWidth();
+            const canvasHeight = canvas.getHeight();
+            const cellWidth = (canvasWidth - (cols + 1) * spacing) / cols;
+            const cellHeight = (canvasHeight - (rows + 1) * spacing) / rows;
+            
+            // Add images to canvas
+            let imageIndex = 0;
+            
+            for (let row = 0; row < rows; row++) {
+                for (let col = 0; col < cols; col++) {
+                    if (imageIndex >= uploadedImages.length) break;
+                    
+                    const imageData = uploadedImages[imageIndex];
+                    
+                    // Create fabric image
+                    fabric.Image.fromURL(imageData.src, function(img) {
+                        // Calculate position
+                        const x = col * (cellWidth + spacing) + spacing;
+                        const y = row * (cellHeight + spacing) + spacing;
+                        
+                        // Scale image to fit cell
+                        const scaleX = cellWidth / img.width;
+                        const scaleY = cellHeight / img.height;
+                        const scale = Math.min(scaleX, scaleY);
+                        
+                        img.set({
+                            left: x + (cellWidth - img.width * scale) / 2,
+                            top: y + (cellHeight - img.height * scale) / 2,
+                            scaleX: scale,
+                            scaleY: scale,
+                            cornerStyle: 'circle',
+                            cornerColor: var(--primary-blue),
+                            transparentCorners: false,
+                            cornerSize: 12,
+                            rotatingPointOffset: 30
+                        });
+                        
+                        // Add border radius if specified
+                        if (borderRadius > 0) {
+                            img.set({
+                                clipPath: new fabric.Rect({
+                                    width: img.width * scale,
+                                    height: img.height * scale,
+                                    rx: borderRadius,
+                                    ry: borderRadius
+                                })
+                            });
+                        }
+                        
+                        // Add to canvas
+                        canvas.add(img);
+                        canvas.renderAll();
+                    });
+                    
+                    imageIndex++;
+                }
+            }
+            
+            showSuccess(`Applied ${currentLayout} layout to your collage.`);
+        }
+
+        function updateSpacing() {
+            spacing = parseInt(spacingSlider.value);
+            spacingValue.textContent = `${spacing}px`;
+        }
+
+        function updateBorderRadius() {
+            borderRadius = parseInt(radiusSlider.value);
+            radiusValue.textContent = `${borderRadius}px`;
+        }
+
+        function updateBackgroundColor() {
+            bgColor = backgroundColor.value;
+            colorValue.textContent = bgColor.toUpperCase();
+        }
+
+        function applyCustomization() {
+            if (uploadedImages.length === 0) {
+                showError('Please upload images and create a collage first.');
+                return;
+            }
+            
+            // Update canvas background
+            canvas.setBackgroundColor(bgColor, canvas.renderAll.bind(canvas));
+            
+            // Update all images with new border radius
+            canvas.getObjects().forEach(obj => {
+                if (obj.type === 'image') {
+                    if (borderRadius > 0) {
+                        obj.set({
+                            clipPath: new fabric.Rect({
+                                width: obj.width * obj.scaleX,
+                                height: obj.height * obj.scaleY,
+                                rx: borderRadius,
+                                ry: borderRadius
+                            })
+                        });
+                    } else {
+                        obj.set({ clipPath: null });
+                    }
+                }
+            });
+            
+            canvas.renderAll();
+            
+            showSuccess('Customization applied to your collage.');
+        }
+
+        function downloadCollage() {
+            if (uploadedImages.length === 0) {
+                showError('Please create a collage first.');
+                return;
+            }
+            
+            // Show progress
+            progressContainer.style.display = 'block';
+            progressFill.style.width = '0%';
+            progressText.textContent = 'Preparing collage...';
+            
+            // Simulate processing steps
+            simulateProcessing()
+                .then(() => {
+                    // Create a temporary canvas for export
+                    const tempCanvas = document.createElement('canvas');
+                    tempCanvas.width = canvas.getWidth();
+                    tempCanvas.height = canvas.getHeight();
+                    const tempCtx = tempCanvas.getContext('2d');
+                    
+                    // Set white background for export
+                    tempCtx.fillStyle = bgColor;
+                    tempCtx.fillRect(0, 0, tempCanvas.width, tempCanvas.height);
+                    
+                    // Draw canvas content
+                    const dataURL = canvas.toDataURL({
+                        format: 'png',
+                        quality: 0.9
+                    });
+                    
+                    const img = new Image();
+                    img.onload = function() {
+                        tempCtx.drawImage(img, 0, 0);
+                        
+                        // Compress image
+                        compressImage(tempCanvas.toDataURL('image/png', 0.9))
+                            .then(compressedDataURL => {
+                                // Create download link
+                                const link = document.createElement('a');
+                                link.download = 'my-collage.png';
+                                link.href = compressedDataURL;
+                                document.body.appendChild(link);
+                                link.click();
+                                document.body.removeChild(link);
+                                
+                                // Hide progress
+                                progressContainer.style.display = 'none';
+                                
+                                showSuccess('Collage downloaded successfully!');
+                            })
+                            .catch(error => {
+                                console.error('Compression error:', error);
+                                progressContainer.style.display = 'none';
+                                showError('Failed to compress image. Please try again.');
+                            });
+                    };
+                    img.src = dataURL;
+                })
+                .catch(error => {
+                    console.error('Processing error:', error);
+                    progressContainer.style.display = 'none';
+                    showError('Failed to process collage. Please try again.');
+                });
+        }
+
+        function simulateProcessing() {
+            return new Promise((resolve) => {
+                let progress = 0;
+                const interval = setInterval(() => {
+                    progress += 10;
+                    progressFill.style.width = `${progress}%`;
+                    
+                    if (progress === 30) progressText.textContent = 'Rendering collage...';
+                    if (progress === 60) progressText.textContent = 'Optimizing image...';
+                    if (progress === 90) progressText.textContent = 'Finalizing download...';
+                    
+                    if (progress >= 100) {
+                        clearInterval(interval);
+                        resolve();
+                    }
+                }, 200);
+            });
+        }
+
+        function compressImage(dataURL) {
+            return new Promise((resolve, reject) => {
+                // Convert dataURL to blob
+                fetch(dataURL)
+                    .then(res => res.blob())
+                    .then(blob => {
+                        // Use compressor.js to compress the image
+                        new Compressor(blob, {
+                            quality: 0.8,
+                            success(result) {
+                                const reader = new FileReader();
+                                reader.onload = () => resolve(reader.result);
+                                reader.onerror = () => reject(reader.error);
+                                reader.readAsDataURL(result);
+                            },
+                            error(err) {
+                                reject(err);
+                            }
+                        });
+                    })
+                    .catch(err => reject(err));
+            });
+        }
+
+        function resetCollage() {
+            if (confirm('Are you sure you want to reset your collage? This will remove all images and settings.')) {
+                uploadedImages = [];
+                canvas.clear();
+                updateImageList();
+                downloadBtn.disabled = true;
+                placeholderText.style.display = 'block';
+                hideError();
+                hideSuccess();
+                
+                // Reset customization controls
+                spacingSlider.value = 10;
+                spacingValue.textContent = '10px';
+                radiusSlider.value = 5;
+                radiusValue.textContent = '5px';
+                backgroundColor.value = '#ffffff';
+                colorValue.textContent = '#FFFFFF';
+                
+                setActiveLayout('2x2');
+            }
+        }
+
+        function updateCanvasSize() {
+            const container = document.querySelector('.preview-container');
+            const width = container.clientWidth;
+            const height = container.clientHeight;
+            
+            canvas.setWidth(width);
+            canvas.setHeight(height);
+            canvas.renderAll();
+        }
+
+        function showError(message) {
+            errorMessage.textContent = message;
+            errorMessage.style.display = 'block';
+            hideSuccess();
+        }
+
+        function hideError() {
+            errorMessage.style.display = 'none';
+        }
+
+        function showSuccess(message) {
+            successMessage.textContent = message;
+            successMessage.style.display = 'block';
+            hideError();
+        }
+
+        function hideSuccess() {
+            successMessage.style.display = 'none';
+        }
+
+        // Initialize the tool when the page loads
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
