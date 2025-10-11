@@ -1,123 +1,1299 @@
-  
-    <!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Image Converter Tool</title>
-  <style>
-    body {
-      background-color: #ffffff;
-      color: #2563eb;
-      font-family: Arial, sans-serif;
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      flex-direction: column;
-      min-height: 100vh;
-      padding: 1rem;
-      box-sizing: border-box;
-    }
-    .container {
-      padding: 2rem;
-      border-radius: 16px;
-      max-width: 500px;
-      width: 100%;
-      box-shadow: 0 0 10px rgba(0,0,0,0.1);
-      background-color: #ffffff;
-    }
-    input, select, button {
-      width: 100%;
-      margin-top: 1rem;
-      padding: 0.5rem;
-      border: 2px solid #2563eb;
-      border-radius: 8px;
-      font-size: 1rem;
-      color: #2563eb;
-      background-color: #ffffff;
-    }
-    button {
-      background-color: #2563eb;
-      color: white;
-      cursor: pointer;
-    }
-    button:hover {
-      background-color: #1e40af;
-    }
-    img {
-      max-width: 100%;
-      margin-top: 1rem;
-      border-radius: 8px;
-    }
-    .download-btn {
-      display: inline-block;
-      margin-top: 1rem;
-      padding: 0.5rem 1rem;
-      background-color: #2563eb;
-      color: white;
-      text-align: center;
-      border-radius: 8px;
-      text-decoration: none;
-    }
-    .download-btn:hover {
-      background-color: #1e40af;
-    }
-  </style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Image Converter | MyToolSum</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-blue: #0B6FF2;
+            --hover-blue: #095AC0;
+            --white: #FFFFFF;
+            --light-gray: #F4F7FB;
+            --text-dark: #1F2937;
+            --text-light: #6B7280;
+            --border-color: #E5E7EB;
+            --success: #10B981;
+            --error: #EF4444;
+            --shadow: 0 6px 16px rgba(11, 111, 242, 0.08);
+            --radius: 12px;
+            --radius-sm: 8px;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+        }
+
+        body {
+            color: var(--text-dark);
+            background-color: var(--white);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 20px;
+        }
+
+        /* Header */
+        .header {
+            background-color: var(--white);
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.05);
+            padding: 15px 0;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .header-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            color: var(--primary-blue);
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 30px;
+        }
+
+        .nav-links a {
+            text-decoration: none;
+            color: var(--text-dark);
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .nav-links a:hover {
+            color: var(--primary-blue);
+        }
+
+        /* Tool Header */
+        .tool-header {
+            text-align: center;
+            padding: 60px 0 40px;
+        }
+
+        .tool-title {
+            font-size: 2.5rem;
+            margin-bottom: 15px;
+            color: var(--text-dark);
+        }
+
+        .tool-subtitle {
+            font-size: 1.2rem;
+            color: var(--text-light);
+            max-width: 600px;
+            margin: 0 auto;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding-bottom: 60px;
+        }
+
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 30px;
+        }
+
+        @media (min-width: 992px) {
+            .content-grid {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        /* Upload Section */
+        .upload-section {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .upload-area {
+            border: 2px dashed var(--border-color);
+            border-radius: var(--radius);
+            padding: 50px 20px;
+            text-align: center;
+            transition: all 0.3s ease;
+            cursor: pointer;
+            background-color: var(--light-gray);
+        }
+
+        .upload-area:hover, .upload-area.drag-over {
+            border-color: var(--primary-blue);
+            background-color: rgba(11, 111, 242, 0.05);
+        }
+
+        .upload-icon {
+            font-size: 3rem;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+        }
+
+        .upload-text {
+            font-size: 1.1rem;
+            margin-bottom: 10px;
+            color: var(--text-dark);
+        }
+
+        .upload-text strong {
+            color: var(--primary-blue);
+        }
+
+        .upload-note {
+            color: var(--text-light);
+            font-size: 0.9rem;
+            margin-top: 10px;
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        .upload-btn {
+            background-color: var(--primary-blue);
+            color: var(--white);
+            border: none;
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background-color 0.3s ease;
+            display: inline-block;
+            margin-top: 15px;
+        }
+
+        .upload-btn:hover {
+            background-color: var(--hover-blue);
+        }
+
+        /* Preview Section */
+        .preview-section {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-bottom: 30px;
+        }
+
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 20px;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .preview-container {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .image-preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: var(--radius-sm);
+            object-fit: contain;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .metadata {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .metadata-item {
+            display: flex;
+            flex-direction: column;
+            gap: 5px;
+        }
+
+        .metadata-label {
+            font-size: 0.9rem;
+            color: var(--text-light);
+        }
+
+        .metadata-value {
+            font-size: 1rem;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        /* Controls Section */
+        .controls-section {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+        }
+
+        .control-group {
+            margin-bottom: 25px;
+        }
+
+        .control-label {
+            display: block;
+            margin-bottom: 10px;
+            font-weight: 600;
+            color: var(--text-dark);
+        }
+
+        .format-options {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .format-option {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 15px 10px;
+            border: 2px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+        }
+
+        .format-option:hover {
+            border-color: var(--primary-blue);
+        }
+
+        .format-option.active {
+            border-color: var(--primary-blue);
+            background-color: rgba(11, 111, 242, 0.05);
+        }
+
+        .format-icon {
+            font-size: 1.5rem;
+            margin-bottom: 8px;
+            color: var(--text-light);
+        }
+
+        .format-option.active .format-icon {
+            color: var(--primary-blue);
+        }
+
+        .format-name {
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .quality-slider {
+            width: 100%;
+            margin-bottom: 10px;
+        }
+
+        .quality-value {
+            text-align: center;
+            font-weight: 600;
+            color: var(--primary-blue);
+        }
+
+        .resize-controls {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+        }
+
+        .dimension-input {
+            width: 100%;
+            padding: 10px 15px;
+            border: 1px solid var(--border-color);
+            border-radius: var(--radius-sm);
+            font-size: 1rem;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .checkbox {
+            width: 18px;
+            height: 18px;
+        }
+
+        .checkbox-label {
+            font-size: 0.95rem;
+            color: var(--text-dark);
+        }
+
+        .tooltip {
+            position: relative;
+            display: inline-block;
+            margin-left: 5px;
+            color: var(--text-light);
+        }
+
+        .tooltip .tooltip-text {
+            visibility: hidden;
+            width: 200px;
+            background-color: var(--text-dark);
+            color: var(--white);
+            text-align: center;
+            border-radius: var(--radius-sm);
+            padding: 10px;
+            position: absolute;
+            z-index: 1;
+            bottom: 125%;
+            left: 50%;
+            transform: translateX(-50%);
+            opacity: 0;
+            transition: opacity 0.3s;
+            font-size: 0.85rem;
+            font-weight: normal;
+        }
+
+        .tooltip:hover .tooltip-text {
+            visibility: visible;
+            opacity: 1;
+        }
+
+        /* Actions Section */
+        .actions-section {
+            display: flex;
+            gap: 15px;
+            margin-top: 30px;
+        }
+
+        .btn {
+            padding: 12px 24px;
+            border-radius: var(--radius-sm);
+            font-weight: 600;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            border: none;
+            flex: 1;
+            text-align: center;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background-color: var(--primary-blue);
+            color: var(--white);
+        }
+
+        .btn-primary:hover {
+            background-color: var(--hover-blue);
+        }
+
+        .btn-secondary {
+            background-color: transparent;
+            color: var(--text-dark);
+            border: 1px solid var(--border-color);
+        }
+
+        .btn-secondary:hover {
+            background-color: var(--light-gray);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        /* Results Section */
+        .results-section {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .results-title {
+            font-size: 1.5rem;
+            color: var(--text-dark);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .conversion-badge {
+            background-color: var(--success);
+            color: var(--white);
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+        }
+
+        .results-content {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        @media (min-width: 768px) {
+            .results-content {
+                grid-template-columns: 1fr 1fr;
+            }
+        }
+
+        .converted-preview {
+            max-width: 100%;
+            max-height: 300px;
+            border-radius: var(--radius-sm);
+            object-fit: contain;
+            margin: 0 auto;
+            display: block;
+        }
+
+        .results-actions {
+            display: flex;
+            gap: 15px;
+            margin-top: 20px;
+        }
+
+        /* Progress Section */
+        .progress-section {
+            background-color: var(--white);
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            padding: 30px;
+            margin-top: 30px;
+            display: none;
+            text-align: center;
+        }
+
+        .progress-icon {
+            font-size: 2.5rem;
+            color: var(--primary-blue);
+            margin-bottom: 20px;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .progress-text {
+            font-size: 1.1rem;
+            color: var(--text-dark);
+            margin-bottom: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 8px;
+            background-color: var(--light-gray);
+            border-radius: 4px;
+            overflow: hidden;
+            margin-top: 20px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary-blue);
+            width: 0%;
+            transition: width 0.3s ease;
+        }
+
+        /* Error Section */
+        .error-section {
+            background-color: rgba(239, 68, 68, 0.05);
+            border: 1px solid var(--error);
+            border-radius: var(--radius);
+            padding: 20px;
+            margin-top: 30px;
+            display: none;
+        }
+
+        .error-header {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-bottom: 10px;
+            color: var(--error);
+        }
+
+        .error-text {
+            color: var(--text-dark);
+        }
+
+        /* Footer */
+        .footer {
+            background-color: var(--text-dark);
+            color: var(--white);
+            padding: 40px 0 20px;
+            margin-top: 60px;
+        }
+
+        .footer-content {
+            display: flex;
+            flex-direction: column;
+            gap: 30px;
+        }
+
+        @media (min-width: 768px) {
+            .footer-content {
+                flex-direction: row;
+                justify-content: space-between;
+            }
+        }
+
+        .footer-brand {
+            max-width: 300px;
+        }
+
+        .footer-logo {
+            font-size: 1.8rem;
+            font-weight: 700;
+            margin-bottom: 15px;
+        }
+
+        .footer-tagline {
+            color: #9CA3AF;
+            line-height: 1.6;
+        }
+
+        .footer-links {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .footer-links a {
+            color: #9CA3AF;
+            text-decoration: none;
+            transition: color 0.3s ease;
+        }
+
+        .footer-links a:hover {
+            color: var(--white);
+        }
+
+        .footer-contact {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .footer-contact a {
+            color: #9CA3AF;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: color 0.3s ease;
+        }
+
+        .footer-contact a:hover {
+            color: var(--white);
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #374151;
+            padding-top: 20px;
+            margin-top: 30px;
+            text-align: center;
+            color: #9CA3AF;
+            font-size: 0.9rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .tool-title {
+                font-size: 2rem;
+            }
+            
+            .upload-section, .preview-section, .controls-section, .results-section {
+                padding: 20px;
+            }
+            
+            .metadata {
+                grid-template-columns: 1fr;
+            }
+            
+            .format-options {
+                grid-template-columns: repeat(2, 1fr);
+            }
+            
+            .resize-controls {
+                grid-template-columns: 1fr;
+            }
+            
+            .actions-section {
+                flex-direction: column;
+            }
+            
+            .results-actions {
+                flex-direction: column;
+            }
+        }
+    </style>
 </head>
 <body>
-  <div class="container">
-    <h1>Image Converter Tool</h1>
-    <input type="file" id="imageInput" accept="image/*" />
-    <select id="formatSelect">
-      <option value="png">PNG</option>
-      <option value="jpeg">JPG</option>
-      <option value="gif">GIF</option>
-      <option value="webp">WebP</option>
-    </select>
-    <button onclick="convertImage()">Convert Image</button>
+    <!-- Header -->
+    <header class="header">
+        <div class="container header-container">
+            <a href="index.html" class="logo">
+                <i class="fas fa-tools"></i>
+                MyToolSum
+            </a>
+            
+            <nav class="nav-links">
+                <a href="index.html">Home</a>
+                <a href="tools.html">Tools</a>
+                <a href="contact.html">Contact</a>
+            </nav>
+        </div>
+    </header>
 
-    <div id="previewContainer"></div>
-  </div>
+    <!-- Tool Header -->
+    <section class="tool-header">
+        <div class="container">
+            <h1 class="tool-title">Image Converter</h1>
+            <p class="tool-subtitle">Fast, private, and free — convert your images directly in your browser</p>
+        </div>
+    </section>
 
-  <script>
-    let originalFile;
+    <!-- Main Content -->
+    <main class="main-content">
+        <div class="container">
+            <div class="content-grid">
+                <!-- Left Column -->
+                <div>
+                    <!-- Upload Section -->
+                    <section class="upload-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-cloud-upload-alt"></i>
+                            Upload Image
+                        </h2>
+                        <div class="upload-area" id="uploadArea">
+                            <div class="upload-icon">
+                                <i class="fas fa-file-image"></i>
+                            </div>
+                            <p class="upload-text">Drag & drop or click to upload your image</p>
+                            <p class="upload-note">Supported: JPG, PNG, WebP, GIF, BMP (Max: 25MB)</p>
+                            <button class="upload-btn" id="uploadBtn">Select Image</button>
+                            <input type="file" id="fileInput" class="file-input" accept=".jpg,.jpeg,.png,.webp,.gif,.bmp">
+                        </div>
+                    </section>
 
-    document.getElementById('imageInput').addEventListener('change', function(e) {
-      originalFile = e.target.files[0];
-      const previewContainer = document.getElementById('previewContainer');
-      previewContainer.innerHTML = '<p>Original Preview:</p>' + '<img src="' + URL.createObjectURL(originalFile) + '" alt="Original Image">';
-    });
+                    <!-- Preview Section -->
+                    <section class="preview-section" id="previewSection" style="display: none;">
+                        <h2 class="section-title">
+                            <i class="fas fa-eye"></i>
+                            Original Image
+                        </h2>
+                        <div class="preview-container">
+                            <img id="imagePreview" class="image-preview" alt="Image preview">
+                            <div class="metadata">
+                                <div class="metadata-item">
+                                    <span class="metadata-label">Filename</span>
+                                    <span class="metadata-value" id="fileName">-</span>
+                                </div>
+                                <div class="metadata-item">
+                                    <span class="metadata-label">Original Size</span>
+                                    <span class="metadata-value" id="fileSize">-</span>
+                                </div>
+                                <div class="metadata-item">
+                                    <span class="metadata-label">Dimensions</span>
+                                    <span class="metadata-value" id="fileDimensions">-</span>
+                                </div>
+                                <div class="metadata-item">
+                                    <span class="metadata-label">Type</span>
+                                    <span class="metadata-value" id="fileType">-</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
 
-    function convertImage() {
-      if (!originalFile) return alert("Please upload an image first.");
+                <!-- Right Column -->
+                <div>
+                    <!-- Controls Section -->
+                    <section class="controls-section">
+                        <h2 class="section-title">
+                            <i class="fas fa-cog"></i>
+                            Conversion Settings
+                        </h2>
+                        
+                        <!-- Format Selection -->
+                        <div class="control-group">
+                            <label class="control-label">Convert To</label>
+                            <div class="format-options">
+                                <div class="format-option" data-format="webp">
+                                    <div class="format-icon">
+                                        <i class="fas fa-file-image"></i>
+                                    </div>
+                                    <div class="format-name">WebP</div>
+                                </div>
+                                <div class="format-option" data-format="jpeg">
+                                    <div class="format-icon">
+                                        <i class="fas fa-file-image"></i>
+                                    </div>
+                                    <div class="format-name">JPG</div>
+                                </div>
+                                <div class="format-option active" data-format="png">
+                                    <div class="format-icon">
+                                        <i class="fas fa-file-image"></i>
+                                    </div>
+                                    <div class="format-name">PNG</div>
+                                </div>
+                                <div class="format-option" data-format="gif">
+                                    <div class="format-icon">
+                                        <i class="fas fa-file-image"></i>
+                                    </div>
+                                    <div class="format-name">GIF</div>
+                                </div>
+                            </div>
+                        </div>
 
-      const format = document.getElementById("formatSelect").value;
-      const reader = new FileReader();
-      const canvas = document.createElement("canvas");
-      const ctx = canvas.getContext("2d");
-      const img = new Image();
+                        <!-- Quality Control -->
+                        <div class="control-group" id="qualityControl">
+                            <label class="control-label">
+                                Quality
+                                <span class="tooltip">
+                                    <i class="fas fa-info-circle"></i>
+                                    <span class="tooltip-text">Lower quality = smaller file size. Try 80 for a good balance.</span>
+                                </span>
+                            </label>
+                            <input type="range" min="1" max="100" value="80" class="quality-slider" id="qualitySlider">
+                            <div class="quality-value" id="qualityValue">80%</div>
+                        </div>
 
-      reader.onload = function(event) {
-        img.onload = function() {
-          canvas.width = img.width;
-          canvas.height = img.height;
-          ctx.drawImage(img, 0, 0);
+                        <!-- Resize Control -->
+                        <div class="control-group">
+                            <label class="control-label">Resize (Optional)</label>
+                            <div class="resize-controls">
+                                <div>
+                                    <input type="number" class="dimension-input" id="widthInput" placeholder="Width">
+                                </div>
+                                <div>
+                                    <input type="number" class="dimension-input" id="heightInput" placeholder="Height">
+                                </div>
+                            </div>
+                            <div class="checkbox-group">
+                                <input type="checkbox" class="checkbox" id="aspectRatioCheckbox" checked>
+                                <label class="checkbox-label" for="aspectRatioCheckbox">Maintain aspect ratio</label>
+                            </div>
+                        </div>
 
-          canvas.toBlob(function(blob) {
-            const convertedUrl = URL.createObjectURL(blob);
-            const previewContainer = document.getElementById("previewContainer");
-            previewContainer.innerHTML += '<p>Converted Preview:</p>' +
-              '<img src="' + convertedUrl + '" alt="Converted Image">' +
-              '<a class="download-btn" href="' + convertedUrl + '" download="converted-image.' + format + '">Download Converted Image</a>';
-          }, 'image/' + format);
-        };
-        img.src = event.target.result;
-      };
+                        <!-- Actions -->
+                        <div class="actions-section">
+                            <button class="btn btn-primary" id="convertBtn">
+                                <i class="fas fa-sync-alt"></i>
+                                Convert Image
+                            </button>
+                            <button class="btn btn-secondary" id="resetBtn">
+                                <i class="fas fa-redo"></i>
+                                Reset
+                            </button>
+                        </div>
+                    </section>
 
-      reader.readAsDataURL(originalFile);
-    }
-  </script>
+                    <!-- Progress Section -->
+                    <section class="progress-section" id="progressSection">
+                        <div class="progress-icon">
+                            <i class="fas fa-spinner"></i>
+                        </div>
+                        <p class="progress-text" id="progressText">Converting your image...</p>
+                        <div class="progress-bar">
+                            <div class="progress-fill" id="progressFill"></div>
+                        </div>
+                    </section>
+
+                    <!-- Results Section -->
+                    <section class="results-section" id="resultsSection">
+                        <div class="results-header">
+                            <h2 class="results-title">
+                                <i class="fas fa-check-circle"></i>
+                                Conversion Complete
+                            </h2>
+                            <div class="conversion-badge" id="conversionBadge">Converted</div>
+                        </div>
+                        <div class="results-content">
+                            <div>
+                                <img id="convertedPreview" class="converted-preview" alt="Converted image preview">
+                            </div>
+                            <div>
+                                <div class="metadata">
+                                    <div class="metadata-item">
+                                        <span class="metadata-label">New Size</span>
+                                        <span class="metadata-value" id="newFileSize">-</span>
+                                    </div>
+                                    <div class="metadata-item">
+                                        <span class="metadata-label">Format</span>
+                                        <span class="metadata-value" id="newFormat">-</span>
+                                    </div>
+                                    <div class="metadata-item">
+                                        <span class="metadata-label">New Dimensions</span>
+                                        <span class="metadata-value" id="newDimensions">-</span>
+                                    </div>
+                                    <div class="metadata-item">
+                                        <span class="metadata-label">Size Change</span>
+                                        <span class="metadata-value" id="sizeChange">-</span>
+                                    </div>
+                                </div>
+                                <div class="results-actions">
+                                    <a href="#" class="btn btn-primary" id="downloadBtn">
+                                        <i class="fas fa-download"></i>
+                                        Download
+                                    </a>
+                                    <button class="btn btn-secondary" id="copyBtn">
+                                        <i class="fas fa-copy"></i>
+                                        Copy URL
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- Error Section -->
+                    <section class="error-section" id="errorSection">
+                        <div class="error-header">
+                            <i class="fas fa-exclamation-triangle"></i>
+                            <h3>Error</h3>
+                        </div>
+                        <p class="error-text" id="errorText"></p>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-brand">
+                    <div class="footer-logo">MyToolSum</div>
+                    <p class="footer-tagline">All conversions are processed locally in your browser for privacy.</p>
+                </div>
+                
+                <div class="footer-links">
+                    <a href="index.html">Home</a>
+                    <a href="tools.html">Tools</a>
+                    <a href="contact.html">Contact</a>
+                    <a href="privacy-policy.html">Privacy Policy</a>
+                    <a href="terms-of-use.html">Terms of Use</a>
+                </div>
+                
+                <div class="footer-contact">
+                    <a href="mailto:mytoolsum@gmail.com">
+                        <i class="fas fa-envelope"></i>
+                        <span>mytoolsum@gmail.com</span>
+                    </a>
+                </div>
+            </div>
+            
+            <div class="footer-bottom">
+                <p>&copy; 2023 MyToolSum. All rights reserved.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // DOM Elements
+        const uploadArea = document.getElementById('uploadArea');
+        const uploadBtn = document.getElementById('uploadBtn');
+        const fileInput = document.getElementById('fileInput');
+        const previewSection = document.getElementById('previewSection');
+        const imagePreview = document.getElementById('imagePreview');
+        const fileName = document.getElementById('fileName');
+        const fileSize = document.getElementById('fileSize');
+        const fileDimensions = document.getElementById('fileDimensions');
+        const fileType = document.getElementById('fileType');
+        
+        const formatOptions = document.querySelectorAll('.format-option');
+        const qualitySlider = document.getElementById('qualitySlider');
+        const qualityValue = document.getElementById('qualityValue');
+        const qualityControl = document.getElementById('qualityControl');
+        const widthInput = document.getElementById('widthInput');
+        const heightInput = document.getElementById('heightInput');
+        const aspectRatioCheckbox = document.getElementById('aspectRatioCheckbox');
+        
+        const convertBtn = document.getElementById('convertBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        
+        const progressSection = document.getElementById('progressSection');
+        const progressText = document.getElementById('progressText');
+        const progressFill = document.getElementById('progressFill');
+        
+        const resultsSection = document.getElementById('resultsSection');
+        const convertedPreview = document.getElementById('convertedPreview');
+        const newFileSize = document.getElementById('newFileSize');
+        const newFormat = document.getElementById('newFormat');
+        const newDimensions = document.getElementById('newDimensions');
+        const sizeChange = document.getElementById('sizeChange');
+        const conversionBadge = document.getElementById('conversionBadge');
+        const downloadBtn = document.getElementById('downloadBtn');
+        const copyBtn = document.getElementById('copyBtn');
+        
+        const errorSection = document.getElementById('errorSection');
+        const errorText = document.getElementById('errorText');
+        
+        // Global variables
+        let originalImage = null;
+        let originalFile = null;
+        let convertedBlob = null;
+        let convertedBlobUrl = null;
+        let originalWidth = 0;
+        let originalHeight = 0;
+        let selectedFormat = 'png';
+        
+        // Event Listeners
+        uploadBtn.addEventListener('click', () => fileInput.click());
+        fileInput.addEventListener('change', handleFileSelect);
+        
+        // Drag and drop functionality
+        uploadArea.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            uploadArea.classList.add('drag-over');
+        });
+        
+        uploadArea.addEventListener('dragleave', () => {
+            uploadArea.classList.remove('drag-over');
+        });
+        
+        uploadArea.addEventListener('drop', (e) => {
+            e.preventDefault();
+            uploadArea.classList.remove('drag-over');
+            
+            if (e.dataTransfer.files.length) {
+                handleFile(e.dataTransfer.files[0]);
+            }
+        });
+        
+        // Format selection
+        formatOptions.forEach(option => {
+            option.addEventListener('click', () => {
+                formatOptions.forEach(opt => opt.classList.remove('active'));
+                option.classList.add('active');
+                selectedFormat = option.getAttribute('data-format');
+                
+                // Show/hide quality slider based on format
+                if (selectedFormat === 'png' || selectedFormat === 'gif') {
+                    qualityControl.style.display = 'none';
+                } else {
+                    qualityControl.style.display = 'block';
+                }
+            });
+        });
+        
+        // Quality slider
+        qualitySlider.addEventListener('input', () => {
+            qualityValue.textContent = `${qualitySlider.value}%`;
+        });
+        
+        // Resize inputs with aspect ratio
+        widthInput.addEventListener('input', () => {
+            if (aspectRatioCheckbox.checked && originalWidth && originalHeight) {
+                const ratio = originalHeight / originalWidth;
+                heightInput.value = Math.round(widthInput.value * ratio);
+            }
+        });
+        
+        heightInput.addEventListener('input', () => {
+            if (aspectRatioCheckbox.checked && originalWidth && originalHeight) {
+                const ratio = originalWidth / originalHeight;
+                widthInput.value = Math.round(heightInput.value * ratio);
+            }
+        });
+        
+        // Convert button
+        convertBtn.addEventListener('click', convertImage);
+        
+        // Reset button
+        resetBtn.addEventListener('click', resetTool);
+        
+        // Copy URL button
+        copyBtn.addEventListener('click', copyImageUrl);
+        
+        // Functions
+        function handleFileSelect(e) {
+            const file = e.target.files[0];
+            if (file) handleFile(file);
+        }
+        
+        function handleFile(file) {
+            // Validate file type
+            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp', 'image/gif', 'image/bmp'];
+            if (!validTypes.includes(file.type)) {
+                showError('Please select a valid image file (JPG, PNG, WebP, GIF, or BMP).');
+                return;
+            }
+            
+            // Validate file size (25MB max)
+            const maxSize = 25 * 1024 * 1024; // 25MB in bytes
+            if (file.size > maxSize) {
+                showError('File is too large. Please select an image smaller than 25MB.');
+                return;
+            }
+            
+            originalFile = file;
+            
+            // Display file info
+            fileName.textContent = file.name;
+            fileSize.textContent = formatFileSize(file.size);
+            fileType.textContent = file.type.split('/')[1].toUpperCase();
+            
+            // Create image preview
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                imagePreview.src = e.target.result;
+                convertedPreview.src = e.target.result;
+                
+                // Get image dimensions
+                const img = new Image();
+                img.onload = () => {
+                    originalWidth = img.width;
+                    originalHeight = img.height;
+                    fileDimensions.textContent = `${originalWidth} × ${originalHeight}`;
+                    newDimensions.textContent = `${originalWidth} × ${originalHeight}`;
+                    
+                    // Set initial resize values
+                    widthInput.value = originalWidth;
+                    heightInput.value = originalHeight;
+                    
+                    // Store original image
+                    originalImage = img;
+                    
+                    // Show preview section
+                    previewSection.style.display = 'block';
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            
+            // Hide any previous results or errors
+            resultsSection.style.display = 'none';
+            errorSection.style.display = 'none';
+        }
+        
+        function convertImage() {
+            if (!originalImage) {
+                showError('Please select an image first.');
+                return;
+            }
+            
+            // Show progress
+            progressSection.style.display = 'block';
+            progressFill.style.width = '0%';
+            progressText.textContent = 'Preparing image...';
+            
+            // Get conversion settings
+            const quality = parseInt(qualitySlider.value) / 100;
+            const width = parseInt(widthInput.value) || originalWidth;
+            const height = parseInt(heightInput.value) || originalHeight;
+            
+            // Validate dimensions
+            if (width <= 0 || height <= 0) {
+                showError('Please enter valid dimensions for resizing.');
+                return;
+            }
+            
+            // Update progress
+            setTimeout(() => {
+                progressFill.style.width = '30%';
+                progressText.textContent = 'Processing image...';
+                
+                setTimeout(() => {
+                    progressFill.style.width = '70%';
+                    progressText.textContent = 'Converting...';
+                    
+                    // Perform conversion
+                    setTimeout(() => {
+                        performConversion(quality, width, height);
+                    }, 300);
+                }, 300);
+            }, 300);
+        }
+        
+        function performConversion(quality, width, height) {
+            // Create canvas
+            const canvas = document.createElement('canvas');
+            canvas.width = width;
+            canvas.height = height;
+            
+            const ctx = canvas.getContext('2d');
+            
+            // Draw image on canvas
+            ctx.drawImage(originalImage, 0, 0, width, height);
+            
+            // Determine MIME type
+            let mimeType;
+            switch(selectedFormat) {
+                case 'jpeg':
+                    mimeType = 'image/jpeg';
+                    break;
+                case 'png':
+                    mimeType = 'image/png';
+                    break;
+                case 'gif':
+                    mimeType = 'image/gif';
+                    break;
+                case 'webp':
+                default:
+                    mimeType = 'image/webp';
+                    break;
+            }
+            
+            // Convert to blob
+            canvas.toBlob((blob) => {
+                if (!blob) {
+                    showError('Conversion failed. Please try again.');
+                    return;
+                }
+                
+                // Update progress
+                progressFill.style.width = '100%';
+                progressText.textContent = 'Finalizing...';
+                
+                // Store converted blob
+                convertedBlob = blob;
+                
+                // Create blob URL for preview and download
+                if (convertedBlobUrl) {
+                    URL.revokeObjectURL(convertedBlobUrl);
+                }
+                convertedBlobUrl = URL.createObjectURL(blob);
+                
+                // Update converted preview
+                convertedPreview.src = convertedBlobUrl;
+                
+                // Calculate size change
+                const originalSize = originalFile.size;
+                const newSize = blob.size;
+                const changePercent = ((newSize - originalSize) / originalSize) * 100;
+                const changeText = changePercent >= 0 ? 
+                    `${changePercent.toFixed(1)}% larger` : 
+                    `${Math.abs(changePercent).toFixed(1)}% smaller`;
+                
+                // Update results
+                newFileSize.textContent = formatFileSize(newSize);
+                newFormat.textContent = selectedFormat.toUpperCase();
+                newDimensions.textContent = `${width} × ${height}`;
+                sizeChange.textContent = changeText;
+                
+                // Set download attributes
+                const downloadName = originalFile.name.replace(/\.[^/.]+$/, "") + `.${selectedFormat}`;
+                downloadBtn.href = convertedBlobUrl;
+                downloadBtn.download = downloadName;
+                
+                // Hide progress and show results
+                setTimeout(() => {
+                    progressSection.style.display = 'none';
+                    resultsSection.style.display = 'block';
+                }, 500);
+                
+            }, mimeType, quality);
+        }
+        
+        function copyImageUrl() {
+            if (!convertedBlobUrl) return;
+            
+            // Create a temporary textarea to copy from
+            const textarea = document.createElement('textarea');
+            textarea.value = convertedBlobUrl;
+            document.body.appendChild(textarea);
+            textarea.select();
+            document.execCommand('copy');
+            document.body.removeChild(textarea);
+            
+            // Show feedback
+            const originalText = copyBtn.innerHTML;
+            copyBtn.innerHTML = '<i class="fas fa-check"></i> Copied!';
+            
+            setTimeout(() => {
+                copyBtn.innerHTML = originalText;
+            }, 2000);
+        }
+        
+        function resetTool() {
+            // Reset file input
+            fileInput.value = '';
+            
+            // Hide sections
+            previewSection.style.display = 'none';
+            progressSection.style.display = 'none';
+            resultsSection.style.display = 'none';
+            errorSection.style.display = 'none';
+            
+            // Reset values
+            formatOptions.forEach(opt => opt.classList.remove('active'));
+            document.querySelector('.format-option[data-format="png"]').classList.add('active');
+            selectedFormat = 'png';
+            qualitySlider.value = 80;
+            qualityValue.textContent = '80%';
+            qualityControl.style.display = 'block';
+            
+            // Clear blob URLs
+            if (convertedBlobUrl) {
+                URL.revokeObjectURL(convertedBlobUrl);
+                convertedBlobUrl = null;
+            }
+            
+            // Reset global variables
+            originalImage = null;
+            originalFile = null;
+            convertedBlob = null;
+            originalWidth = 0;
+            originalHeight = 0;
+        }
+        
+        function showError(message) {
+            errorText.textContent = message;
+            errorSection.style.display = 'block';
+            
+            // Hide other sections
+            progressSection.style.display = 'none';
+            resultsSection.style.display = 'none';
+        }
+        
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+    </script>
 </body>
 </html>
-  
-  
