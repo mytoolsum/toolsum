@@ -526,575 +526,173 @@
         </footer>
     </div>
 
-    <script>
-        // DOM Elements
-        const uploadArea = document.getElementById('uploadArea');
-        const uploadBtn = document.getElementById('uploadBtn');
-        const fileInput = document.getElementById('fileInput');
-        const originalPreview = document.getElementById('originalPreview');
-        const originalImage = document.getElementById('originalImage');
-        const resultPreview = document.getElementById('resultPreview');
-        const resultImage = document.getElementById('resultImage');
-        const comparisonSlider = document.getElementById('comparisonSlider');
-        const beforeImage = document.getElementById('beforeImage');
-        const afterImage = document.getElementById('afterImage');
-        const comparisonRange = document.getElementById('comparisonRange');
-        const brushTool = document.getElementById('brushTool');
-        const eraserTool = document.getElementById('eraserTool');
-        const undoBtn = document.getElementById('undoBtn');
-        const redoBtn = document.getElementById('redoBtn');
-        const clearBtn = document.getElementById('clearBtn');
-        const brushSize = document.getElementById('brushSize');
-        const brushSizeValue = document.getElementById('brushSizeValue');
-        const removeBtn = document.getElementById('removeBtn');
-        const downloadBtn = document.getElementById('downloadBtn');
-        const progressContainer = document.getElementById('progressContainer');
-        const progressFill = document.getElementById('progressFill');
-        const progressText = document.getElementById('progressText');
-        const errorMessage = document.getElementById('errorMessage');
-        const successMessage = document.getElementById('successMessage');
+    // server-removebg.js
+// npm i express multer node-fetch rate-limit dotenv
+require('dotenv').config();
+const express = require('express');
+const multer = require('multer');
+const fetch = require('node-fetch');
+const rateLimit = require('express-rate-limit');
+const fs = require('fs');
 
-        // Canvas setup
-        const canvas = document.createElement('canvas');
-        const ctx = canvas.getContext('2d');
-        const maskCanvas = document.createElement('canvas');
-        const maskCtx = maskCanvas.getContext('2d');
-        
-        // State variables
-        let isDrawing = false;
-        let currentTool = 'brush';
-        let brushRadius = parseInt(brushSize.value);
-        let undoStack = [];
-        let redoStack = [];
-        let originalImageData = null;
-        let processedImageData = null;
+const app = express();
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 30 * 1024 * 1024 } });
 
-        // Initialize the tool
-        function init() {
-            // Add canvas to the original preview container
-            const canvasContainer = document.createElement('div');
-            canvasContainer.className = 'canvas-container';
-            canvasContainer.appendChild(canvas);
-            originalPreview.appendChild(canvasContainer);
-            
-            // Set up event listeners
-            setupEventListeners();
-        }
+const limiter = rateLimit({
+  windowMs: 60 * 1000, // 1 minute
+  max: 20
+});
+app.use(limiter);
 
-        function setupEventListeners() {
-            // Upload events
-            uploadArea.addEventListener('click', () => fileInput.click());
-            uploadBtn.addEventListener('click', () => fileInput.click());
-            fileInput.addEventListener('change', handleFileUpload);
-            
-            // Drag and drop events
-            uploadArea.addEventListener('dragover', (e) => {
-                e.preventDefault();
-                uploadArea.style.backgroundColor = 'rgba(33, 150, 243, 0.1)';
-            });
-            
-            uploadArea.addEventListener('dragleave', () => {
-                uploadArea.style.backgroundColor = '';
-            });
-            
-            uploadArea.addEventListener('drop', (e) => {
-                e.preventDefault();
-                uploadArea.style.backgroundColor = '';
-                
-                if (e.dataTransfer.files.length) {
-                    fileInput.files = e.dataTransfer.files;
-                    handleFileUpload();
-                }
-            });
-            
-            // Tool events
-            brushTool.addEventListener('click', () => setActiveTool('brush'));
-            eraserTool.addEventListener('click', () => setActiveTool('eraser'));
-            undoBtn.addEventListener('click', undo);
-            redoBtn.addEventListener('click', redo);
-            clearBtn.addEventListener('click', clearCanvas);
-            
-            // Brush size
-            brushSize.addEventListener('input', updateBrushSize);
-            
-            // Action buttons
-            removeBtn.addEventListener('click', processImage);
-            downloadBtn.addEventListener('click', downloadImage);
-            
-            // Canvas events
-            canvas.addEventListener('mousedown', startDrawing);
-            canvas.addEventListener('mousemove', draw);
-            canvas.addEventListener('mouseup', stopDrawing);
-            canvas.addEventListener('mouseout', stopDrawing);
-            
-            // Touch events for mobile
-            canvas.addEventListener('touchstart', handleTouchStart);
-            canvas.addEventListener('touchmove', handleTouchMove);
-            canvas.addEventListener('touchend', handleTouchEnd);
-            
-            // Comparison slider
-            comparisonRange.addEventListener('input', updateComparisonSlider);
-        }
+// Replace with your API key in .env: REMOVE_BG_API_KEY=sk_xxx
+const REMOVE_BG_KEY = process.env.REMOVE_BG_API_KEY;
+if (!REMOVE_BG_KEY) {
+  console.warn('Warning: REMOVE_BG_API_KEY not set in environment.');
+}
 
-        function handleFileUpload() {
-            const file = fileInput.files[0];
-            
-            if (!file) return;
-            
-            // Validate file type
-            const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/webp'];
-            if (!validTypes.includes(file.type)) {
-                showError('Please upload a valid image file (JPG, PNG, or WebP).');
-                return;
-            }
-            
-            // Validate file size (max 10MB)
-            if (file.size > 10 * 1024 * 1024) {
-                showError('File size exceeds 10MB limit. Please choose a smaller image.');
-                return;
-            }
-            
-            // Hide error message if any
-            hideError();
-            
-            // Reset state
-            resetState();
-            
-            // Read and display the image
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    // Set canvas dimensions to match image
-                    canvas.width = img.width;
-                    canvas.height = img.height;
-                    maskCanvas.width = img.width;
-                    maskCanvas.height = img.height;
-                    
-                    // Draw image on canvas
-                    ctx.drawImage(img, 0, 0);
-                    
-                    // Initialize mask canvas with transparent background
-                    maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
-                    
-                    // Store original image data
-                    originalImageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                    
-                    // Show original image
-                    originalImage.src = e.target.result;
-                    originalImage.style.display = 'block';
-                    
-                    // Hide placeholder text
-                    document.querySelector('#originalPreview .placeholder-text').style.display = 'none';
-                    
-                    // Enable tools
-                    enableTools();
-                    
-                    showSuccess('Image uploaded successfully! Use the brush tool to mark the object you want to remove.');
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        }
+app.post('/api/remove-object', upload.fields([{ name: 'image' }, { name: 'mask' }]), async (req, res) => {
+  try {
+    const file = req.files?.image?.[0];
+    if (!file) return res.status(400).send('No image uploaded.');
 
-        function setActiveTool(tool) {
-            currentTool = tool;
-            
-            // Update UI
-            brushTool.classList.toggle('active', tool === 'brush');
-            eraserTool.classList.toggle('active', tool === 'eraser');
-            
-            // Update cursor
-            canvas.style.cursor = tool === 'brush' ? 'crosshair' : 'default';
-        }
+    // remove.bg supports image_file and optionally a mask? (They specialize in bg removal)
+    // For remove.bg we will forward the image and ask for transparent background.
+    // Build form-data to send to remove.bg
+    const FormData = require('form-data');
+    const form = new FormData();
+    form.append('image_file', file.buffer, { filename: file.originalname });
+    form.append('size', 'auto'); // or 'preview'/'full'
 
-        function updateBrushSize() {
-            brushRadius = parseInt(brushSize.value);
-            brushSizeValue.textContent = `${brushRadius}px`;
-        }
+    const r = await fetch('https://api.remove.bg/v1.0/removebg', {
+      method: 'POST',
+      headers: { 'X-Api-Key': REMOVE_BG_KEY },
+      body: form
+    });
 
-        function startDrawing(e) {
-            isDrawing = true;
-            draw(e);
-            
-            // Save state for undo
-            saveState();
-        }
+    if (!r.ok) {
+      const text = await r.text();
+      return res.status(r.status).send(text);
+    }
 
-        function draw(e) {
-            if (!isDrawing) return;
-            
-            // Get coordinates
-            const rect = canvas.getBoundingClientRect();
-            const x = (e.clientX || e.touches[0].clientX) - rect.left;
-            const y = (e.clientY || e.touches[0].clientY) - rect.top;
-            
-            // Scale coordinates to match canvas size
-            const scaleX = canvas.width / rect.width;
-            const scaleY = canvas.height / rect.height;
-            const scaledX = x * scaleX;
-            const scaledY = y * scaleY;
-            
-            // Draw on canvas
-            ctx.globalCompositeOperation = currentTool === 'brush' ? 'source-over' : 'destination-out';
-            ctx.beginPath();
-            ctx.arc(scaledX, scaledY, brushRadius, 0, Math.PI * 2);
-            ctx.fill();
-            
-            // Draw on mask canvas
-            maskCtx.globalCompositeOperation = 'source-over';
-            maskCtx.fillStyle = currentTool === 'brush' ? 'white' : 'black';
-            maskCtx.beginPath();
-            maskCtx.arc(scaledX, scaledY, brushRadius, 0, Math.PI * 2);
-            maskCtx.fill();
-        }
+    const resultBuffer = await r.buffer();
+    res.set('Content-Type', 'image/png');
+    res.send(resultBuffer);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Server error');
+  }
+});
 
-        function stopDrawing() {
-            isDrawing = false;
-        }
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, ()=> console.log(`remove.bg proxy listening ${PORT}`));
+// server-replicate.js
+// npm i express multer node-fetch dotenv express-rate-limit
+require('dotenv').config();
+const express = require('express');
+const multer = require('multer');
+const fetch = require('node-fetch');
+const rateLimit = require('express-rate-limit');
 
-        // Touch event handlers
-        function handleTouchStart(e) {
-            e.preventDefault();
-            const touch = e.touches[0];
-            const mouseEvent = new MouseEvent('mousedown', {
-                clientX: touch.clientX,
-                clientY: touch.clientY
-            });
-            canvas.dispatchEvent(mouseEvent);
-        }
+const app = express();
+const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
 
-        function handleTouchMove(e) {
-            e.preventDefault();
-            const touch = e.touches[0];
-            const mouseEvent = new MouseEvent('mousemove', {
-                clientX: touch.clientX,
-                clientY: touch.clientY
-            });
-            canvas.dispatchEvent(mouseEvent);
-        }
+const limiter = rateLimit({ windowMs: 60*1000, max: 20 });
+app.use(limiter);
 
-        function handleTouchEnd(e) {
-            e.preventDefault();
-            const mouseEvent = new MouseEvent('mouseup', {});
-            canvas.dispatchEvent(mouseEvent);
-        }
+const REPLICATE_API_TOKEN = process.env.REPLICATE_API_TOKEN;
+const REPLICATE_MODEL_VERSION = process.env.REPLICATE_MODEL_VERSION; // must supply
 
-        function saveState() {
-            // Save current canvas state
-            const imageData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            undoStack.push(imageData);
-            
-            // Clear redo stack when new action is performed
-            redoStack = [];
-            
-            // Update button states
-            updateUndoRedoButtons();
-        }
+if (!REPLICATE_API_TOKEN || !REPLICATE_MODEL_VERSION) {
+  console.warn('Set REPLICATE_API_TOKEN and REPLICATE_MODEL_VERSION in .env');
+}
 
-        function undo() {
-            if (undoStack.length === 0) return;
-            
-            // Save current state to redo stack
-            const currentState = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            redoStack.push(currentState);
-            
-            // Restore previous state
-            const previousState = undoStack.pop();
-            ctx.putImageData(previousState, 0, 0);
-            
-            // Update mask canvas as well
-            const maskImageData = maskCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height);
-            for (let i = 0; i < maskImageData.data.length; i += 4) {
-                // Update mask based on canvas alpha channel
-                maskImageData.data[i] = previousState.data[i+3] > 0 ? 255 : 0; // R
-                maskImageData.data[i+1] = previousState.data[i+3] > 0 ? 255 : 0; // G
-                maskImageData.data[i+2] = previousState.data[i+3] > 0 ? 255 : 0; // B
-                maskImageData.data[i+3] = 255; // A
-            }
-            maskCtx.putImageData(maskImageData, 0, 0);
-            
-            // Update button states
-            updateUndoRedoButtons();
-        }
+app.post('/api/remove-object', upload.fields([{ name: 'image' }, { name: 'mask' }]), async (req, res) => {
+  try {
+    const file = req.files?.image?.[0];
+    const mask = req.files?.mask?.[0]; // mask as PNG where white = area to edit
+    if (!file) return res.status(400).send('No image uploaded.');
 
-        function redo() {
-            if (redoStack.length === 0) return;
-            
-            // Save current state to undo stack
-            const currentState = ctx.getImageData(0, 0, canvas.width, canvas.height);
-            undoStack.push(currentState);
-            
-            // Restore next state
-            const nextState = redoStack.pop();
-            ctx.putImageData(nextState, 0, 0);
-            
-            // Update mask canvas as well
-            const maskImageData = maskCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height);
-            for (let i = 0; i < maskImageData.data.length; i += 4) {
-                // Update mask based on canvas alpha channel
-                maskImageData.data[i] = nextState.data[i+3] > 0 ? 255 : 0; // R
-                maskImageData.data[i+1] = nextState.data[i+3] > 0 ? 255 : 0; // G
-                maskImageData.data[i+2] = nextState.data[i+3] > 0 ? 255 : 0; // B
-                maskImageData.data[i+3] = 255; // A
-            }
-            maskCtx.putImageData(maskImageData, 0, 0);
-            
-            // Update button states
-            updateUndoRedoButtons();
-        }
+    // upload files to a temporary storage that the model can access
+    // Replicate requires accessible URLs for images. The most robust path is:
+    // 1) Upload your image to a temporary storage (S3) or base64 encode and provide data URL if model accepts it.
+    // 2) Some Replicate models accept base64 input; others prefer URLs.
+    // Here we'll upload to Replicate's input via a multipart if the model supports direct file name input via "image" param.
+    // Many users instead host the file on S3 and pass the public URL.
 
-        function updateUndoRedoButtons() {
-            undoBtn.disabled = undoStack.length === 0;
-            redoBtn.disabled = redoStack.length === 0;
-        }
+    // Quick approach: push image bytes to https://file.io or similar temporary hosting (not ideal), or implement S3 upload.
+    // Below I'll show the "base64 upload in JSON" approach — works for many Replicate examples if model accepts base64
 
-        function clearCanvas() {
-            if (!originalImageData) return;
-            
-            saveState();
-            
-            // Restore original image
-            ctx.putImageData(originalImageData, 0, 0);
-            
-            // Clear mask
-            maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
-            
-            updateUndoRedoButtons();
-        }
+    const fileBase64 = file.buffer.toString('base64');
+    const maskBase64 = mask ? mask.buffer.toString('base64') : null;
 
-        function enableTools() {
-            brushTool.disabled = false;
-            eraserTool.disabled = false;
-            undoBtn.disabled = true;
-            redoBtn.disabled = true;
-            clearBtn.disabled = false;
-            removeBtn.disabled = false;
-            
-            // Set brush as active tool
-            setActiveTool('brush');
-        }
+    // Example payload — **adjust inputs based on the specific model's required input fields**
+    // Replace "input" fields with what the model expects, e.g. { image: "data:image/png;base64,...", mask: ... }
+    const bodyJSON = {
+      version: REPLICATE_MODEL_VERSION,
+      input: {
+        image: `data:${file.mimetype};base64,${fileBase64}`,
+        mask: mask ? `data:${mask.mimetype};base64,${maskBase64}` : undefined,
+        // other model-specific params (prompt, strength, etc.)
+      }
+    };
 
-        function disableTools() {
-            brushTool.disabled = true;
-            eraserTool.disabled = true;
-            undoBtn.disabled = true;
-            redoBtn.disabled = true;
-            clearBtn.disabled = true;
-            removeBtn.disabled = true;
-        }
+    const r = await fetch('https://api.replicate.com/v1/predictions', {
+      method: 'POST',
+      headers: {
+        'Authorization': `Token ${REPLICATE_API_TOKEN}`,
+        'Content-Type': 'application/json'
+      },
+      body: JSON.stringify(bodyJSON)
+    });
 
-        function resetState() {
-            // Clear canvases
-            ctx.clearRect(0, 0, canvas.width, canvas.height);
-            maskCtx.clearRect(0, 0, maskCanvas.width, maskCanvas.height);
-            
-            // Reset state variables
-            isDrawing = false;
-            undoStack = [];
-            redoStack = [];
-            originalImageData = null;
-            processedImageData = null;
-            
-            // Reset UI
-            originalImage.style.display = 'none';
-            resultImage.style.display = 'none';
-            comparisonSlider.style.display = 'none';
-            document.querySelector('#originalPreview .placeholder-text').style.display = 'block';
-            document.querySelector('#resultPreview .placeholder-text').style.display = 'block';
-            downloadBtn.disabled = true;
-            hideError();
-            hideSuccess();
-            
-            // Disable tools
-            disableTools();
-        }
+    if (!r.ok) {
+      const txt = await r.text();
+      console.error('Replicate create error', txt);
+      return res.status(r.status).send(txt);
+    }
 
-        async function processImage() {
-            if (!originalImageData) return;
-            
-            // Show progress
-            progressContainer.style.display = 'block';
-            progressFill.style.width = '0%';
-            progressText.textContent = 'Processing image...';
-            
-            // Disable buttons during processing
-            removeBtn.disabled = true;
-            downloadBtn.disabled = true;
-            
-            try {
-                // Simulate API call with progress updates
-                for (let i = 0; i <= 100; i += 10) {
-                    await new Promise(resolve => setTimeout(resolve, 300));
-                    progressFill.style.width = `${i}%`;
-                    
-                    if (i === 30) progressText.textContent = 'Analyzing image...';
-                    if (i === 60) progressText.textContent = 'Removing object...';
-                    if (i === 90) progressText.textContent = 'Finalizing result...';
-                }
-                
-                // In a real implementation, you would send the image and mask to an AI API
-                // For this demo, we'll simulate the result by creating a modified version of the original
-                
-                // Get the mask data
-                const maskData = maskCtx.getImageData(0, 0, maskCanvas.width, maskCanvas.height);
-                
-                // Create a copy of the original image
-                const resultData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                
-                // Apply simple inpainting simulation (just blur the masked areas)
-                simulateInpainting(resultData, maskData);
-                
-                // Store processed image data
-                processedImageData = resultData;
-                
-                // Display result
-                displayResult(resultData);
-                
-                // Enable download button
-                downloadBtn.disabled = false;
-                
-                // Show success message
-                showSuccess('Object removed successfully! You can now download the image.');
-                
-            } catch (error) {
-                showError('Failed to process image. Please try again.');
-                console.error('Processing error:', error);
-            } finally {
-                // Hide progress
-                progressContainer.style.display = 'none';
-                removeBtn.disabled = false;
-            }
-        }
+    const createResult = await r.json();
+    // Replicate prediction is async; poll its GET endpoint to get the result
+    const predictionUrl = `https://api.replicate.com/v1/predictions/${createResult.id}`;
 
-        function simulateInpainting(imageData, maskData) {
-            // This is a simplified simulation of inpainting
-            // In a real implementation, this would be done by an AI API
-            
-            const data = imageData.data;
-            const mask = maskData.data;
-            const width = imageData.width;
-            const height = imageData.height;
-            
-            // Create a temporary canvas for the result
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = width;
-            tempCanvas.height = height;
-            const tempCtx = tempCanvas.getContext('2d');
-            tempCtx.putImageData(imageData, 0, 0);
-            
-            // Apply blur to masked areas
-            for (let y = 0; y < height; y++) {
-                for (let x = 0; x < width; x++) {
-                    const idx = (y * width + x) * 4;
-                    
-                    // If this pixel is marked in the mask (white = 255 in red channel)
-                    if (mask[idx] > 128) {
-                        // Get surrounding pixels for simple blur
-                        let r = 0, g = 0, b = 0, count = 0;
-                        
-                        for (let dy = -2; dy <= 2; dy++) {
-                            for (let dx = -2; dx <= 2; dx++) {
-                                const nx = x + dx;
-                                const ny = y + dy;
-                                
-                                if (nx >= 0 && nx < width && ny >= 0 && ny < height) {
-                                    const nidx = (ny * width + nx) * 4;
-                                    
-                                    // Only use pixels that are not in the mask
-                                    if (mask[nidx] < 128) {
-                                        r += data[nidx];
-                                        g += data[nidx + 1];
-                                        b += data[nidx + 2];
-                                        count++;
-                                    }
-                                }
-                            }
-                        }
-                        
-                        // If we found surrounding pixels, use their average
-                        if (count > 0) {
-                            data[idx] = r / count;
-                            data[idx + 1] = g / count;
-                            data[idx + 2] = b / count;
-                        }
-                    }
-                }
-            }
-        }
+    // Poll until finished (with timeout)
+    let finished = false;
+    let final;
+    for (let i = 0; i < 60 && !finished; i++) {
+      const pr = await fetch(predictionUrl, {
+        headers: { 'Authorization': `Token ${REPLICATE_API_TOKEN}` }
+      });
+      const prJson = await pr.json();
+      if (prJson.status === 'succeeded') {
+        finished = true;
+        final = prJson;
+        break;
+      } else if (prJson.status === 'failed') {
+        console.error('Replicate prediction failed', prJson);
+        return res.status(500).send('AI processing failed');
+      }
+      // wait a little
+      await new Promise(r => setTimeout(r, 2000));
+    }
 
-        function displayResult(imageData) {
-            // Create a temporary canvas to convert ImageData to data URL
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = imageData.width;
-            tempCanvas.height = imageData.height;
-            const tempCtx = tempCanvas.getContext('2d');
-            tempCtx.putImageData(imageData, 0, 0);
-            
-            // Set result image source
-            resultImage.src = tempCanvas.toDataURL('image/png');
-            resultImage.style.display = 'block';
-            
-            // Set comparison images
-            beforeImage.src = originalImage.src;
-            afterImage.src = resultImage.src;
-            
-            // Show comparison slider
-            comparisonSlider.style.display = 'block';
-            
-            // Hide placeholder text
-            document.querySelector('#resultPreview .placeholder-text').style.display = 'none';
-        }
+    if (!finished) return res.status(500).send('Processing timeout');
 
-        function updateComparisonSlider() {
-            const value = comparisonRange.value;
-            afterImage.style.width = `${value}%`;
-        }
+    // final.output likely contains an array of image URLs or base64 data (depends on model)
+    const outUrl = Array.isArray(final.output) ? final.output[0] : final.output;
+    // fetch the output image
+    const fetched = await fetch(outUrl);
+    const buf = await fetched.buffer();
 
-        function downloadImage() {
-            if (!processedImageData) return;
-            
-            // Create a temporary canvas
-            const tempCanvas = document.createElement('canvas');
-            tempCanvas.width = processedImageData.width;
-            tempCanvas.height = processedImageData.height;
-            const tempCtx = tempCanvas.getContext('2d');
-            tempCtx.putImageData(processedImageData, 0, 0);
-            
-            // Convert to data URL with compression
-            const dataURL = tempCanvas.toDataURL('image/png', 0.9);
-            
-            // Create download link
-            const link = document.createElement('a');
-            link.download = 'object-removed.png';
-            link.href = dataURL;
-            document.body.appendChild(link);
-            link.click();
-            document.body.removeChild(link);
-        }
+    res.set('Content-Type', 'image/png');
+    res.send(buf);
+  } catch (err) {
+    console.error(err);
+    res.status(500).send('Server error');
+  }
+});
 
-        function showError(message) {
-            errorMessage.textContent = message;
-            errorMessage.style.display = 'block';
-            hideSuccess();
-        }
-
-        function hideError() {
-            errorMessage.style.display = 'none';
-        }
-
-        function showSuccess(message) {
-            successMessage.textContent = message;
-            successMessage.style.display = 'block';
-            hideError();
-        }
-
-        function hideSuccess() {
-            successMessage.style.display = 'none';
-        }
-
-        // Initialize the tool when the page loads
-        window.addEventListener('DOMContentLoaded', init);
+const PORT = process.env.PORT || 3000;
+app.listen(PORT, ()=> console.log(`Replicate proxy listening ${PORT}`));
     </script>
 </body>
 </html>
