@@ -1,698 +1,516 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>AI Object Remover | Multi-Tool Website</title>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-    <style>
-        :root {
-            --primary-blue: #2196F3;
-            --bright-blue: #03A9F4;
-            --light-blue: #E3F2FD;
-            --white: #FFFFFF;
-            --dark-blue: #1976D2;
-            --gray: #F5F5F5;
-            --text-dark: #333333;
-            --shadow: 0 4px 12px rgba(33, 150, 243, 0.15);
-            --border-radius: 12px;
-        }
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>AI Object Remover — MyToolSum (Client-side)</title>
 
-        * {
-            margin: 0;
-            padding: 0;
-            box-sizing: border-box;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
-        }
+  <!-- Font Awesome for icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 
-        body {
-            background-color: var(--white);
-            color: var(--text-dark);
-            line-height: 1.6;
-        }
+  <style>
+    :root{
+      --primary-blue:#2196F3;
+      --bright-blue:#03A9F4;
+      --light-blue:#E3F2FD;
+      --white:#FFFFFF;
+      --dark-blue:#1976D2;
+      --gray:#F5F5F5;
+      --text-dark:#333333;
+      --shadow: 0 4px 12px rgba(33,150,243,0.12);
+      --radius:12px;
+      --max-width:1100px;
+    }
+    *{box-sizing:border-box;margin:0;padding:0;font-family:Segoe UI, Tahoma, Geneva, Verdana, sans-serif}
+    body{background:var(--white);color:var(--text-dark);line-height:1.5;padding:18px;display:flex;justify-content:center}
+    .container{width:100%;max-width:var(--max-width)}
+    header{background:linear-gradient(135deg,var(--primary-blue),var(--bright-blue));color:var(--white);padding:28px;border-radius:var(--radius);box-shadow:var(--shadow);text-align:center;margin-bottom:22px}
+    header h1{font-size:2rem}
+    header p{opacity:0.95;margin-top:6px}
 
-        .container {
-            max-width: 1200px;
-            margin: 0 auto;
-            padding: 20px;
-        }
+    .main-content{display:grid;grid-template-columns:1fr;gap:18px}
+    @media(min-width:980px){ .main-content{grid-template-columns: 1fr 480px} }
 
-        header {
-            text-align: center;
-            padding: 30px 0;
-            background: linear-gradient(135deg, var(--primary-blue), var(--bright-blue));
-            color: var(--white);
-            border-radius: var(--border-radius);
-            margin-bottom: 30px;
-            box-shadow: var(--shadow);
-        }
+    .card{background:var(--light-blue);padding:18px;border-radius:var(--radius);box-shadow:var(--shadow)}
+    .upload-area{border:3px dashed var(--primary-blue);border-radius:var(--radius);padding:24px;text-align:center;cursor:pointer;background:linear-gradient(180deg, rgba(255,255,255,0.6), rgba(255,255,255,0));transition:background .2s}
+    .upload-area:hover{background:rgba(255,255,255,0.35)}
+    .upload-area i{font-size:2.6rem;color:var(--primary-blue);margin-bottom:8px}
+    .upload-text{font-weight:600;margin-top:8px}
+    .file-types{color:#444;font-size:0.9rem;margin-top:6px}
 
-        h1 {
-            font-size: 2.5rem;
-            margin-bottom: 10px;
-        }
+    .btn{padding:10px 16px;border-radius:999px;border:0;font-weight:600;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+    .btn-primary{background:var(--primary-blue);color:#fff;box-shadow:0 6px 14px rgba(11,111,242,0.14)}
+    .btn-primary:hover{background:var(--dark-blue)}
+    .btn-outline{background:transparent;border:2px solid var(--primary-blue);color:var(--primary-blue);padding:9px 14px}
 
-        .subtitle {
-            font-size: 1.2rem;
-            opacity: 0.9;
-        }
+    .preview-panel{display:flex;flex-direction:column;gap:12px}
+    .preview-box{background:var(--white);border-radius:10px;padding:12px;border:1px solid rgba(0,0,0,0.04);display:flex;flex-direction:column;align-items:stretch;min-height:220px}
+    .preview-title{color:var(--primary-blue);font-weight:700;text-align:center;margin-bottom:8px}
+    .preview-canvas-wrap{position:relative;border-radius:8px;overflow:hidden;background:#fff;border:1px solid rgba(0,0,0,0.04);min-height:240px;display:flex;align-items:center;justify-content:center}
+    canvas{max-width:100%;height:auto;display:block}
+    .placeholder{color:#888;padding:20px;text-align:center}
 
-        .main-content {
-            display: flex;
-            flex-direction: column;
-            gap: 30px;
-        }
+    .controls{margin-top:8px;display:flex;flex-direction:column;gap:10px}
+    .tool-row{display:flex;gap:8px;flex-wrap:wrap}
+    .tool-btn{padding:9px 12px;border-radius:999px;border:1px solid var(--primary-blue);background:#fff;color:var(--primary-blue);cursor:pointer}
+    .tool-btn.active{background:var(--primary-blue);color:#fff}
+    .brush-row{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .brush-row label{font-weight:600;color:#222}
+    input[type=range]{width:160px}
 
-        .upload-section {
-            background-color: var(--light-blue);
-            padding: 25px;
-            border-radius: var(--border-radius);
-            text-align: center;
-            box-shadow: var(--shadow);
-        }
+    .actions{display:flex;gap:10px;flex-wrap:wrap}
+    .progress{margin-top:10px;display:none}
+    .progress .bar{height:10px;background:#eee;border-radius:10px;overflow:hidden}
+    .progress .fill{height:100%;width:0;background:linear-gradient(90deg,var(--primary-blue),var(--bright-blue));transition:width .3s}
 
-        .upload-area {
-            border: 3px dashed var(--primary-blue);
-            border-radius: var(--border-radius);
-            padding: 40px 20px;
-            margin: 20px 0;
-            cursor: pointer;
-            transition: all 0.3s ease;
-        }
+    .messages{margin-top:8px}
+    .error{background:#ffebee;color:#b71c1c;padding:8px;border-radius:8px;display:none}
+    .success{background:#e8f5e9;color:#2e7d32;padding:8px;border-radius:8px;display:none}
 
-        .upload-area:hover {
-            background-color: rgba(33, 150, 243, 0.05);
-        }
+    .comparison{position:relative;height:260px;border-radius:8px;overflow:hidden}
+    .comparison img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+    .comparison .after{width:50%;overflow:hidden}
+    .comparison .divider{position:absolute;top:0;left:50%;transform:translateX(-50%);width:3px;background:var(--primary-blue);height:100%;z-index:3}
 
-        .upload-area i {
-            font-size: 3rem;
-            color: var(--primary-blue);
-            margin-bottom: 15px;
-        }
-
-        .upload-text {
-            font-size: 1.1rem;
-            margin-bottom: 10px;
-        }
-
-        .file-types {
-            color: #666;
-            font-size: 0.9rem;
-        }
-
-        .btn {
-            padding: 12px 24px;
-            border: none;
-            border-radius: 50px;
-            font-size: 1rem;
-            font-weight: 600;
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 8px;
-        }
-
-        .btn-primary {
-            background-color: var(--primary-blue);
-            color: var(--white);
-            box-shadow: 0 4px 8px rgba(33, 150, 243, 0.3);
-        }
-
-        .btn-primary:hover {
-            background-color: var(--dark-blue);
-            transform: translateY(-2px);
-            box-shadow: 0 6px 12px rgba(33, 150, 243, 0.4);
-        }
-
-        .btn-outline {
-            background-color: transparent;
-            color: var(--primary-blue);
-            border: 2px solid var(--primary-blue);
-        }
-
-        .btn-outline:hover {
-            background-color: var(--light-blue);
-        }
-
-        .preview-section {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
-        }
-
-        @media (max-width: 768px) {
-            .preview-section {
-                grid-template-columns: 1fr;
-            }
-        }
-
-        .preview-box {
-            background-color: var(--gray);
-            border-radius: var(--border-radius);
-            padding: 20px;
-            box-shadow: var(--shadow);
-            display: flex;
-            flex-direction: column;
-        }
-
-        .preview-title {
-            font-size: 1.2rem;
-            margin-bottom: 15px;
-            color: var(--primary-blue);
-            text-align: center;
-        }
-
-        .preview-container {
-            flex: 1;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            background-color: var(--white);
-            border-radius: 8px;
-            overflow: hidden;
-            min-height: 300px;
-            position: relative;
-        }
-
-        .preview-image {
-            max-width: 100%;
-            max-height: 100%;
-            display: none;
-        }
-
-        .canvas-container {
-            position: relative;
-            width: 100%;
-            height: 100%;
-        }
-
-        canvas {
-            max-width: 100%;
-            max-height: 100%;
-            display: block;
-        }
-
-        .placeholder-text {
-            color: #999;
-            text-align: center;
-            padding: 20px;
-        }
-
-        .tools-section {
-            background-color: var(--light-blue);
-            padding: 20px;
-            border-radius: var(--border-radius);
-            box-shadow: var(--shadow);
-        }
-
-        .tools-title {
-            font-size: 1.2rem;
-            margin-bottom: 15px;
-            color: var(--primary-blue);
-        }
-
-        .tool-controls {
-            display: flex;
-            flex-wrap: wrap;
-            gap: 15px;
-            margin-bottom: 20px;
-        }
-
-        .tool-btn {
-            padding: 10px 20px;
-            border-radius: 50px;
-            background-color: var(--white);
-            border: 2px solid var(--primary-blue);
-            color: var(--primary-blue);
-            cursor: pointer;
-            transition: all 0.3s ease;
-            display: flex;
-            align-items: center;
-            gap: 8px;
-        }
-
-        .tool-btn.active {
-            background-color: var(--primary-blue);
-            color: var(--white);
-        }
-
-        .tool-btn:hover {
-            background-color: var(--light-blue);
-        }
-
-        .brush-control {
-            display: flex;
-            align-items: center;
-            gap: 10px;
-            margin-bottom: 15px;
-        }
-
-        .brush-label {
-            font-weight: 600;
-        }
-
-        .slider {
-            flex: 1;
-            -webkit-appearance: none;
-            height: 8px;
-            border-radius: 4px;
-            background: var(--white);
-            outline: none;
-        }
-
-        .slider::-webkit-slider-thumb {
-            -webkit-appearance: none;
-            width: 20px;
-            height: 20px;
-            border-radius: 50%;
-            background: var(--primary-blue);
-            cursor: pointer;
-        }
-
-        .action-buttons {
-            display: flex;
-            gap: 15px;
-            flex-wrap: wrap;
-        }
-
-        .progress-container {
-            margin-top: 20px;
-            display: none;
-        }
-
-        .progress-bar {
-            height: 10px;
-            background-color: var(--white);
-            border-radius: 5px;
-            overflow: hidden;
-        }
-
-        .progress-fill {
-            height: 100%;
-            background-color: var(--primary-blue);
-            width: 0%;
-            transition: width 0.3s ease;
-        }
-
-        .progress-text {
-            text-align: center;
-            margin-top: 10px;
-            font-size: 0.9rem;
-            color: var(--primary-blue);
-        }
-
-        .tooltip {
-            position: relative;
-            display: inline-block;
-        }
-
-        .tooltip .tooltiptext {
-            visibility: hidden;
-            width: 200px;
-            background-color: var(--text-dark);
-            color: var(--white);
-            text-align: center;
-            border-radius: 6px;
-            padding: 8px;
-            position: absolute;
-            z-index: 1;
-            bottom: 125%;
-            left: 50%;
-            transform: translateX(-50%);
-            opacity: 0;
-            transition: opacity 0.3s;
-            font-size: 0.8rem;
-        }
-
-        .tooltip:hover .tooltiptext {
-            visibility: visible;
-            opacity: 1;
-        }
-
-        footer {
-            text-align: center;
-            padding: 20px;
-            margin-top: 30px;
-            color: #666;
-            font-size: 0.9rem;
-        }
-
-        .error-message {
-            background-color: #ffebee;
-            color: #c62828;
-            padding: 12px;
-            border-radius: 8px;
-            margin: 15px 0;
-            display: none;
-        }
-
-        .success-message {
-            background-color: #e8f5e9;
-            color: #2e7d32;
-            padding: 12px;
-            border-radius: 8px;
-            margin: 15px 0;
-            display: none;
-        }
-
-        .comparison-slider {
-            position: relative;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-        }
-
-        .comparison-slider input {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            opacity: 0;
-            z-index: 3;
-            cursor: pointer;
-        }
-
-        .comparison-slider .divider {
-            position: absolute;
-            top: 0;
-            left: 50%;
-            width: 4px;
-            height: 100%;
-            background-color: var(--primary-blue);
-            z-index: 2;
-            transform: translateX(-50%);
-        }
-
-        .comparison-slider .divider:after {
-            content: '';
-            position: absolute;
-            top: 50%;
-            left: 50%;
-            width: 30px;
-            height: 30px;
-            border-radius: 50%;
-            background-color: var(--primary-blue);
-            transform: translate(-50%, -50%);
-        }
-
-        .comparison-slider .before-image,
-        .comparison-slider .after-image {
-            position: absolute;
-            top: 0;
-            left: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-        }
-
-        .comparison-slider .before-image img,
-        .comparison-slider .after-image img {
-            width: 100%;
-            height: 100%;
-            object-fit: contain;
-        }
-
-        .comparison-slider .after-image {
-            width: 50%;
-        }
-    </style>
+    footer{margin-top:18px;text-align:center;color:#666}
+    small.note{display:block;margin-top:6px;color:#555;font-size:12px}
+  </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>AI Object Remover</h1>
-            <p class="subtitle">Erase unwanted objects from your photos in seconds</p>
-        </header>
+  <div class="container">
+    <header>
+      <h1>AI Object Remover</h1>
+      <p class="subtitle">Client-side object removal (OpenCV inpainting) — works offline in the browser</p>
+      <small id="cvStatus" style="display:block;margin-top:8px;opacity:0.95">Loading inpainting engine...</small>
+    </header>
 
-        <div class="main-content">
-            <section class="upload-section">
-                <h2>Upload Your Image</h2>
-                <div class="upload-area" id="uploadArea">
-                    <i class="fas fa-cloud-upload-alt"></i>
-                    <p class="upload-text">Drag & Drop your image here</p>
-                    <p class="file-types">Supports JPG, PNG, and WebP formats</p>
-                    <p>or</p>
-                    <button class="btn btn-primary" id="uploadBtn">
-                        <i class="fas fa-file-upload"></i> Choose Image
-                    </button>
-                </div>
-                <input type="file" id="fileInput" accept=".jpg,.jpeg,.png,.webp" style="display: none;">
-                
-                <div class="error-message" id="errorMessage"></div>
-                <div class="success-message" id="successMessage"></div>
-            </section>
+    <div class="main-content">
+      <!-- LEFT: Upload + Canvas area -->
+      <div class="card">
+        <section class="upload-area" id="uploadArea" title="Click to upload or drag & drop">
+          <i class="fas fa-cloud-upload-alt"></i>
+          <div class="upload-text">Drag & drop or click to select an image</div>
+          <div class="file-types">Supports JPG, PNG, WebP. Suggested &lt; 20MB</div>
+          <div style="margin-top:10px">
+            <button class="btn btn-primary" id="chooseBtn"><i class="fas fa-file-upload"></i>Choose Image</button>
+            <input id="fileInput" type="file" accept="image/*" style="display:none">
+          </div>
+        </section>
 
-            <section class="preview-section">
-                <div class="preview-box">
-                    <h3 class="preview-title">Original Image</h3>
-                    <div class="preview-container" id="originalPreview">
-                        <p class="placeholder-text">Your original image will appear here</p>
-                        <img id="originalImage" class="preview-image" alt="Original image">
-                    </div>
-                </div>
+        <div style="height:12px"></div>
 
-                <div class="preview-box">
-                    <h3 class="preview-title">Result</h3>
-                    <div class="preview-container" id="resultPreview">
-                        <p class="placeholder-text">Your processed image will appear here</p>
-                        <img id="resultImage" class="preview-image" alt="Result image">
-                        <div class="comparison-slider" id="comparisonSlider" style="display: none;">
-                            <div class="before-image">
-                                <img id="beforeImage" alt="Before">
-                            </div>
-                            <div class="after-image">
-                                <img id="afterImage" alt="After">
-                            </div>
-                            <div class="divider"></div>
-                            <input type="range" min="0" max="100" value="50" class="slider" id="comparisonRange">
-                        </div>
-                    </div>
-                </div>
-            </section>
+        <div class="preview-panel">
+          <div class="preview-box">
+            <div class="preview-title">Original (draw mask in red)</div>
+            <div class="preview-canvas-wrap" id="originalWrap">
+              <div class="placeholder" id="originalPlaceholder">No image yet</div>
+              <!-- Canvas will be appended here -->
+            </div>
+            <small class="note">Brush paint marks the area to remove. Eraser removes mask strokes.</small>
+          </div>
 
-            <section class="tools-section">
-                <h3 class="tools-title">Editing Tools</h3>
-                
-                <div class="tool-controls">
-                    <div class="tooltip">
-                        <button class="tool-btn" id="brushTool">
-                            <i class="fas fa-paint-brush"></i> Brush
-                        </button>
-                        <span class="tooltiptext">Use your mouse to highlight the object you want to remove</span>
-                    </div>
-                    <button class="tool-btn" id="eraserTool">
-                        <i class="fas fa-eraser"></i> Eraser
-                    </button>
-                    <button class="tool-btn" id="undoBtn">
-                        <i class="fas fa-undo"></i> Undo
-                    </button>
-                    <button class="tool-btn" id="redoBtn">
-                        <i class="fas fa-redo"></i> Redo
-                    </button>
-                    <button class="tool-btn" id="clearBtn">
-                        <i class="fas fa-trash"></i> Clear
-                    </button>
-                </div>
-
-                <div class="brush-control">
-                    <span class="brush-label">Brush Size:</span>
-                    <input type="range" min="5" max="50" value="15" class="slider" id="brushSize">
-                    <span id="brushSizeValue">15px</span>
-                </div>
-
-                <div class="action-buttons">
-                    <button class="btn btn-primary" id="removeBtn">
-                        <i class="fas fa-magic"></i> Remove Object (AI)
-                    </button>
-                    <button class="btn btn-outline" id="downloadBtn" disabled>
-                        <i class="fas fa-download"></i> Download Image
-                    </button>
-                </div>
-
-                <div class="progress-container" id="progressContainer">
-                    <div class="progress-bar">
-                        <div class="progress-fill" id="progressFill"></div>
-                    </div>
-                    <p class="progress-text" id="progressText">Processing image...</p>
-                </div>
-            </section>
+          <div class="preview-box" style="margin-top:12px">
+            <div class="preview-title">Result</div>
+            <div class="preview-canvas-wrap" id="resultWrap">
+              <div class="placeholder" id="resultPlaceholder">Processed result will appear here</div>
+            </div>
+            <small class="note">Download the processed image (client-side compression available).</small>
+          </div>
         </div>
+      </div>
 
-        <footer>
-            <p>Powered by AI. Designed for speed and simplicity.</p>
-        </footer>
+      <!-- RIGHT: Tools & Actions -->
+      <div class="card">
+        <h3 style="color:var(--primary-blue);margin-bottom:8px">Editing Tools</h3>
+
+        <div class="controls">
+          <div class="tool-row">
+            <button class="tool-btn" id="brushBtn"><i class="fas fa-paint-brush"></i> Brush</button>
+            <button class="tool-btn" id="eraserBtn"><i class="fas fa-eraser"></i> Eraser</button>
+            <button class="tool-btn" id="clearBtn"><i class="fas fa-trash"></i> Clear Mask</button>
+          </div>
+
+          <div class="brush-row">
+            <label for="brushRange">Brush size:</label>
+            <input id="brushRange" type="range" min="4" max="80" value="24">
+            <div id="brushValue" style="min-width:44px;text-align:center;font-weight:600">24px</div>
+          </div>
+
+          <div class="actions">
+            <button class="btn btn-primary" id="removeBtn" disabled><i class="fas fa-magic"></i> Remove Object (AI)</button>
+            <button class="btn btn-outline" id="downloadBtn" disabled><i class="fas fa-download"></i> Download</button>
+            <button class="btn" id="resetBtn"><i class="fas fa-rotate-left"></i> Reset All</button>
+          </div>
+
+          <div class="progress" id="progressWrap">
+            <div class="bar"><div class="fill" id="progressFill"></div></div>
+            <div style="text-align:center;margin-top:8px;color:var(--primary-blue)" id="progressText">Processing...</div>
+          </div>
+
+          <div class="messages">
+            <div class="error" id="errorBox"></div>
+            <div class="success" id="successBox"></div>
+          </div>
+
+          <div style="margin-top:10px;font-size:13px;color:#333">
+            <strong>How it works:</strong>
+            <div style="margin-top:6px">Paint the area you want removed (red strokes). Click <em>Remove Object (AI)</em>. The browser runs an inpainting algorithm to fill the selected area.</div>
+          </div>
+        </div>
+      </div>
     </div>
 
-    // server-removebg.js
-// npm i express multer node-fetch rate-limit dotenv
-require('dotenv').config();
-const express = require('express');
-const multer = require('multer');
-const fetch = require('node-fetch');
-const rateLimit = require('express-rate-limit');
-const fs = require('fs');
+    <footer>
+      <div>Powered by OpenCV.js — client-side inpainting</div>
+      <small style="display:block;margin-top:6px">Files processed locally. No uploads to server.</small>
+    </footer>
+  </div>
 
-const app = express();
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 30 * 1024 * 1024 } });
+  <!-- OpenCV.js (WASM). Loading from official docs CDN. -->
+  <script async src="https://docs.opencv.org/4.x/opencv.js"></script>
 
-const limiter = rateLimit({
-  windowMs: 60 * 1000, // 1 minute
-  max: 20
-});
-app.use(limiter);
+  <script>
+  (function(){
+    // UI elements
+    const fileInput = document.getElementById('fileInput');
+    const chooseBtn = document.getElementById('chooseBtn');
+    const uploadArea = document.getElementById('uploadArea');
+    const originalWrap = document.getElementById('originalWrap');
+    const resultWrap = document.getElementById('resultWrap');
+    const originalPlaceholder = document.getElementById('originalPlaceholder');
+    const resultPlaceholder = document.getElementById('resultPlaceholder');
 
-// Replace with your API key in .env: REMOVE_BG_API_KEY=sk_xxx
-const REMOVE_BG_KEY = process.env.REMOVE_BG_API_KEY;
-if (!REMOVE_BG_KEY) {
-  console.warn('Warning: REMOVE_BG_API_KEY not set in environment.');
-}
+    const brushBtn = document.getElementById('brushBtn');
+    const eraserBtn = document.getElementById('eraserBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const brushRange = document.getElementById('brushRange');
+    const brushValue = document.getElementById('brushValue');
 
-app.post('/api/remove-object', upload.fields([{ name: 'image' }, { name: 'mask' }]), async (req, res) => {
-  try {
-    const file = req.files?.image?.[0];
-    if (!file) return res.status(400).send('No image uploaded.');
+    const removeBtn = document.getElementById('removeBtn');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const resetBtn = document.getElementById('resetBtn');
 
-    // remove.bg supports image_file and optionally a mask? (They specialize in bg removal)
-    // For remove.bg we will forward the image and ask for transparent background.
-    // Build form-data to send to remove.bg
-    const FormData = require('form-data');
-    const form = new FormData();
-    form.append('image_file', file.buffer, { filename: file.originalname });
-    form.append('size', 'auto'); // or 'preview'/'full'
+    const progressWrap = document.getElementById('progressWrap');
+    const progressFill = document.getElementById('progressFill');
+    const progressText = document.getElementById('progressText');
 
-    const r = await fetch('https://api.remove.bg/v1.0/removebg', {
-      method: 'POST',
-      headers: { 'X-Api-Key': REMOVE_BG_KEY },
-      body: form
+    const cvStatus = document.getElementById('cvStatus');
+    const errorBox = document.getElementById('errorBox');
+    const successBox = document.getElementById('successBox');
+
+    // Canvases
+    const imgCanvas = document.createElement('canvas'); // shows original + preview overlay
+    const imgCtx = imgCanvas.getContext('2d');
+
+    const maskCanvas = document.createElement('canvas'); // mask drawn by user (white = remove)
+    const maskCtx = maskCanvas.getContext('2d');
+
+    const resultCanvas = document.createElement('canvas'); // result after inpaint
+    const resultCtx = resultCanvas.getContext('2d');
+
+    // State
+    let uploadedFile = null;
+    let drawing = false;
+    let tool = 'brush'; // 'brush' or 'eraser'
+    let brushSize = parseInt(brushRange.value,10) || 24;
+
+    let downloadBlobUrl = null;
+    let cvReady = false;
+
+    // append canvases into DOM wrappers
+    function attachCanvases(){
+      // ensure canvas fits wrapper
+      originalWrap.appendChild(imgCanvas);
+      resultWrap.appendChild(resultCanvas);
+      // mask canvas is off-screen (not visible), used to pass mask to OpenCV
+      maskCanvas.style.display = 'none';
+      document.body.appendChild(maskCanvas);
+    }
+
+    attachCanvases();
+
+    // Enable choosing file
+    chooseBtn.addEventListener('click', ()=> fileInput.click());
+    uploadArea.addEventListener('click', ()=> fileInput.click());
+
+    // Drag & drop
+    uploadArea.addEventListener('dragover', (e)=>{ e.preventDefault(); uploadArea.style.backgroundColor='rgba(3,169,244,0.06)'; });
+    uploadArea.addEventListener('dragleave', ()=>{ uploadArea.style.backgroundColor=''; });
+    uploadArea.addEventListener('drop', (e)=>{ e.preventDefault(); uploadArea.style.backgroundColor=''; if(e.dataTransfer.files && e.dataTransfer.files[0]){ fileInput.files = e.dataTransfer.files; handleFile(); }});
+
+    fileInput.addEventListener('change', handleFile);
+
+    function showError(msg){ errorBox.textContent = msg; errorBox.style.display = 'block'; successBox.style.display='none'; }
+    function showSuccess(msg){ successBox.textContent = msg; successBox.style.display = 'block'; errorBox.style.display='none'; }
+    function hideMessages(){ errorBox.style.display='none'; successBox.style.display='none'; }
+
+    function handleFile(){
+      hideMessages();
+      const f = fileInput.files && fileInput.files[0];
+      if(!f) return;
+      // Validate
+      const allowed = ['image/jpeg','image/png','image/webp','image/jpg'];
+      if(!allowed.includes(f.type)){ showError('Unsupported file type. Use JPG, PNG, or WebP.'); return; }
+      if(f.size > 35 * 1024 * 1024){ showError('File too large. Try below 35MB for smooth performance.'); return; }
+
+      uploadedFile = f;
+      const reader = new FileReader();
+      reader.onload = (ev)=>{
+        const img = new Image();
+        img.onload = ()=>{
+          // set canvas natural size to image size (work in native pixels for best inpainting)
+          imgCanvas.width = img.naturalWidth;
+          imgCanvas.height = img.naturalHeight;
+          maskCanvas.width = img.naturalWidth;
+          maskCanvas.height = img.naturalHeight;
+          resultCanvas.width = img.naturalWidth;
+          resultCanvas.height = img.naturalHeight;
+
+          // draw image
+          imgCtx.clearRect(0,0,imgCanvas.width,imgCanvas.height);
+          imgCtx.drawImage(img,0,0);
+
+          // clear mask
+          maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height);
+
+          // show scaled visible canvas to fit container while keeping internal size; we use CSS to scale down
+          fitCanvasToContainer();
+
+          // hide placeholders & enable tools
+          originalPlaceholder.style.display='none';
+          resultPlaceholder.style.display='none';
+          removeBtn.disabled = !cvReady ? true : false;
+          downloadBtn.disabled = true;
+          showSuccess('Image loaded. Paint the area to remove and click "Remove Object (AI)".');
+        };
+        img.src = ev.target.result;
+        // also show a copy in the small <img> element for comparison if needed
+        const originalImageEl = document.getElementById('originalImage');
+        if(originalImageEl) originalImageEl.src = ev.target.result;
+      };
+      reader.readAsDataURL(f);
+    }
+
+    // Fit visible canvas to wrapper (responsive)
+    function fitCanvasToContainer(){
+      // scale canvas to fit container width while preserving aspect ratio
+      const wrap = originalWrap;
+      const maxW = wrap.clientWidth - 4;
+      const maxH = 420; // allow max height
+      const ratio = Math.min(maxW / imgCanvas.width, maxH / imgCanvas.height, 1);
+      imgCanvas.style.width = Math.round(imgCanvas.width * ratio) + 'px';
+      imgCanvas.style.height = Math.round(imgCanvas.height * ratio) + 'px';
+
+      resultCanvas.style.width = imgCanvas.style.width;
+      resultCanvas.style.height = imgCanvas.style.height;
+    }
+
+    // pointer drawing handlers (works for mouse and touch via pointer events)
+    function startPointer(e){
+      if(!uploadedFile) return;
+      drawing = true;
+      drawPointer(e);
+    }
+    function movePointer(e){
+      if(!drawing) return;
+      drawPointer(e);
+    }
+    function endPointer(e){
+      drawing = false;
+      imgCtx.globalCompositeOperation = 'source-over';
+    }
+
+    function drawPointer(e){
+      const rect = imgCanvas.getBoundingClientRect();
+      // client coords
+      const clientX = (e.clientX !== undefined) ? e.clientX : e.touches && e.touches[0] && e.touches[0].clientX;
+      const clientY = (e.clientY !== undefined) ? e.clientY : e.touches && e.touches[0] && e.touches[0].clientY;
+      if(clientX === undefined) return;
+      const x = (clientX - rect.left) * (imgCanvas.width / rect.width);
+      const y = (clientY - rect.top) * (imgCanvas.height / rect.height);
+      const r = brushSize;
+
+      // draw on mask canvas (white = removal area)
+      if(tool === 'brush'){
+        maskCtx.globalCompositeOperation = 'source-over';
+        maskCtx.fillStyle = 'white';
+        maskCtx.beginPath();
+        maskCtx.arc(x,y,r,0,Math.PI*2);
+        maskCtx.fill();
+      } else {
+        maskCtx.globalCompositeOperation = 'destination-out';
+        maskCtx.beginPath();
+        maskCtx.arc(x,y,r,0,Math.PI*2);
+        maskCtx.fill();
+      }
+
+      // draw visual feedback on top of imgCanvas (red semi-transparent)
+      imgCtx.save();
+      imgCtx.globalCompositeOperation = 'source-over';
+      imgCtx.fillStyle = (tool==='brush') ? 'rgba(255,0,0,0.45)' : 'rgba(255,255,255,0.45)';
+      imgCtx.beginPath();
+      imgCtx.arc(x,y,r,0,Math.PI*2);
+      imgCtx.fill();
+      imgCtx.restore();
+    }
+
+    // event binding
+    imgCanvas.addEventListener('pointerdown', startPointer);
+    window.addEventListener('pointermove', movePointer);
+    window.addEventListener('pointerup', endPointer);
+    // touch fallback
+    imgCanvas.addEventListener('touchstart', (e)=>{ e.preventDefault(); startPointer(e.touches[0]); });
+    imgCanvas.addEventListener('touchmove', (e)=>{ e.preventDefault(); movePointer(e.touches[0]); });
+    imgCanvas.addEventListener('touchend', (e)=>{ e.preventDefault(); endPointer(e); });
+
+    // toolbar
+    brushBtn.addEventListener('click', ()=>{ tool='brush'; brushBtn.classList.add('active'); eraserBtn.classList.remove('active'); });
+    eraserBtn.addEventListener('click', ()=>{ tool='eraser'; eraserBtn.classList.add('active'); brushBtn.classList.remove('active'); });
+    clearBtn.addEventListener('click', ()=>{
+      if(!uploadedFile) return;
+      maskCtx.clearRect(0,0,maskCanvas.width,maskCanvas.height);
+      // redraw original to clear visualization
+      const imgData = imgCtx.getImageData(0,0,imgCanvas.width,imgCanvas.height);
+      // redraw original image pixels from the stored original (we have original in memory in imgCanvas itself)
+      // reload from file so we have clean canvas (simpler)
+      const reader = new FileReader();
+      reader.onload = (ev)=>{
+        const img = new Image();
+        img.onload = ()=>{ imgCtx.clearRect(0,0,imgCanvas.width,imgCanvas.height); imgCtx.drawImage(img,0,0); fitCanvasToContainer(); };
+        img.src = ev.target.result;
+      };
+      reader.readAsDataURL(uploadedFile);
     });
 
-    if (!r.ok) {
-      const text = await r.text();
-      return res.status(r.status).send(text);
-    }
-
-    const resultBuffer = await r.buffer();
-    res.set('Content-Type', 'image/png');
-    res.send(resultBuffer);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send('Server error');
-  }
-});
-
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, ()=> console.log(`remove.bg proxy listening ${PORT}`));
-// server-replicate.js
-// npm i express multer node-fetch dotenv express-rate-limit
-require('dotenv').config();
-const express = require('express');
-const multer = require('multer');
-const fetch = require('node-fetch');
-const rateLimit = require('express-rate-limit');
-
-const app = express();
-const upload = multer({ storage: multer.memoryStorage(), limits: { fileSize: 50 * 1024 * 1024 } });
-
-const limiter = rateLimit({ windowMs: 60*1000, max: 20 });
-app.use(limiter);
-
-const REPLICATE_API_TOKEN = process.env.REPLICATE_API_TOKEN;
-const REPLICATE_MODEL_VERSION = process.env.REPLICATE_MODEL_VERSION; // must supply
-
-if (!REPLICATE_API_TOKEN || !REPLICATE_MODEL_VERSION) {
-  console.warn('Set REPLICATE_API_TOKEN and REPLICATE_MODEL_VERSION in .env');
-}
-
-app.post('/api/remove-object', upload.fields([{ name: 'image' }, { name: 'mask' }]), async (req, res) => {
-  try {
-    const file = req.files?.image?.[0];
-    const mask = req.files?.mask?.[0]; // mask as PNG where white = area to edit
-    if (!file) return res.status(400).send('No image uploaded.');
-
-    // upload files to a temporary storage that the model can access
-    // Replicate requires accessible URLs for images. The most robust path is:
-    // 1) Upload your image to a temporary storage (S3) or base64 encode and provide data URL if model accepts it.
-    // 2) Some Replicate models accept base64 input; others prefer URLs.
-    // Here we'll upload to Replicate's input via a multipart if the model supports direct file name input via "image" param.
-    // Many users instead host the file on S3 and pass the public URL.
-
-    // Quick approach: push image bytes to https://file.io or similar temporary hosting (not ideal), or implement S3 upload.
-    // Below I'll show the "base64 upload in JSON" approach — works for many Replicate examples if model accepts base64
-
-    const fileBase64 = file.buffer.toString('base64');
-    const maskBase64 = mask ? mask.buffer.toString('base64') : null;
-
-    // Example payload — **adjust inputs based on the specific model's required input fields**
-    // Replace "input" fields with what the model expects, e.g. { image: "data:image/png;base64,...", mask: ... }
-    const bodyJSON = {
-      version: REPLICATE_MODEL_VERSION,
-      input: {
-        image: `data:${file.mimetype};base64,${fileBase64}`,
-        mask: mask ? `data:${mask.mimetype};base64,${maskBase64}` : undefined,
-        // other model-specific params (prompt, strength, etc.)
-      }
-    };
-
-    const r = await fetch('https://api.replicate.com/v1/predictions', {
-      method: 'POST',
-      headers: {
-        'Authorization': `Token ${REPLICATE_API_TOKEN}`,
-        'Content-Type': 'application/json'
-      },
-      body: JSON.stringify(bodyJSON)
+    brushRange.addEventListener('input', ()=>{
+      brushSize = parseInt(brushRange.value,10);
+      brushValue.textContent = brushSize + 'px';
     });
 
-    if (!r.ok) {
-      const txt = await r.text();
-      console.error('Replicate create error', txt);
-      return res.status(r.status).send(txt);
-    }
+    resetBtn.addEventListener('click', ()=>{
+      // reload page state
+      location.reload();
+    });
 
-    const createResult = await r.json();
-    // Replicate prediction is async; poll its GET endpoint to get the result
-    const predictionUrl = `https://api.replicate.com/v1/predictions/${createResult.id}`;
+    // Inpainting using OpenCV.js
+    async function runInpaint(){
+      if(!cvReady){ showError('Inpainting engine not ready. Please wait.'); return; }
+      if(!uploadedFile){ showError('Upload an image first.'); return; }
 
-    // Poll until finished (with timeout)
-    let finished = false;
-    let final;
-    for (let i = 0; i < 60 && !finished; i++) {
-      const pr = await fetch(predictionUrl, {
-        headers: { 'Authorization': `Token ${REPLICATE_API_TOKEN}` }
-      });
-      const prJson = await pr.json();
-      if (prJson.status === 'succeeded') {
-        finished = true;
-        final = prJson;
-        break;
-      } else if (prJson.status === 'failed') {
-        console.error('Replicate prediction failed', prJson);
-        return res.status(500).send('AI processing failed');
+      hideMessages();
+      progressWrap.style.display='block';
+      progressFill.style.width='12%';
+      progressText.textContent='Preparing...';
+      removeBtn.disabled = true;
+      downloadBtn.disabled = true;
+
+      // Convert canvases to cv.Mat
+      try {
+        // create mats from canvas
+        const src = cv.imread(imgCanvas); // color image
+        progressFill.style.width='25%';
+        progressText.textContent='Building mask...';
+
+        // Mask: maskCanvas white->255 indicates area to inpaint. We need single channel mask (uchar)
+        const maskMat = cv.imread(maskCanvas);
+        // convert mask to gray and threshold
+        let gray = new cv.Mat();
+        cv.cvtColor(maskMat, gray, cv.COLOR_RGBA2GRAY, 0);
+        let mask = new cv.Mat();
+        cv.threshold(gray, mask, 127, 255, cv.THRESH_BINARY);
+        gray.delete(); maskMat.delete();
+        progressFill.style.width='45%';
+        progressText.textContent='Running inpainting... (this may take a few seconds)';
+
+        // Create destination Mat
+        let dst = new cv.Mat();
+        // inpaintRadius param controls smoothness; 3-10 is typical; use 3 + brush/20 scaling
+        const inpaintRadius = Math.max(3, Math.round(brushSize/6));
+        cv.inpaint(src, mask, dst, inpaintRadius, cv.INPAINT_TELEA);
+
+        progressFill.style.width='85%';
+        progressText.textContent='Finalizing...';
+
+        // show dst on resultCanvas
+        cv.imshow(resultCanvas, dst);
+
+        // store processedImage for download (create blob)
+        resultCanvas.toBlob((blob)=>{
+          if(downloadBlobUrl) URL.revokeObjectURL(downloadBlobUrl);
+          downloadBlobUrl = URL.createObjectURL(blob);
+          downloadBtn.href = downloadBlobUrl; // also set as href for convenience
+          downloadBtn.download = `object-removed.png`;
+          downloadBtn.disabled = false;
+          showSuccess('Object removed. You may download the result.');
+        }, 'image/png', 0.95);
+
+        // cleanup
+        src.delete(); mask.delete(); dst.delete();
+      } catch (err) {
+        console.error('Inpaint error', err);
+        showError('Processing failed: ' + (err.message || err));
+      } finally {
+        progressFill.style.width='100%';
+        progressText.textContent='Done';
+        setTimeout(()=>{ progressWrap.style.display='none'; progressFill.style.width='0%'; }, 800);
+        removeBtn.disabled = false;
       }
-      // wait a little
-      await new Promise(r => setTimeout(r, 2000));
     }
 
-    if (!finished) return res.status(500).send('Processing timeout');
+    // Hook remove button
+    removeBtn.addEventListener('click', runInpaint);
 
-    // final.output likely contains an array of image URLs or base64 data (depends on model)
-    const outUrl = Array.isArray(final.output) ? final.output[0] : final.output;
-    // fetch the output image
-    const fetched = await fetch(outUrl);
-    const buf = await fetched.buffer();
+    // Download button (in case href not used)
+    downloadBtn.addEventListener('click', (e)=>{
+      if(!downloadBlobUrl){ e.preventDefault(); showError('No processed image to download.'); }
+      // otherwise browser will download via link href (if set)
+    });
 
-    res.set('Content-Type', 'image/png');
-    res.send(buf);
-  } catch (err) {
-    console.error(err);
-    res.status(500).send('Server error');
-  }
-});
+    // OpenCV.js initialization
+    function onCvReady(){
+      cv['onRuntimeInitialized'] = ()=>{
+        cvReady = true;
+        cvStatus.textContent = 'OpenCV ready (inpainting available)';
+        // enable remove if an image already loaded
+        if(uploadedFile) removeBtn.disabled = false;
+      };
+    }
 
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, ()=> console.log(`Replicate proxy listening ${PORT}`));
-    </script>
+    // If OpenCV already loaded (possible), hook, otherwise wait
+    if(window.cv){
+      onCvReady();
+    } else {
+      // poll until cv exists
+      let tries = 0;
+      const wait = setInterval(()=>{
+        tries++;
+        if(window.cv){
+          clearInterval(wait);
+          onCvReady();
+        } else if(tries > 200){
+          clearInterval(wait);
+          cvStatus.textContent = 'Failed to load OpenCV. Please check your internet connection.';
+          showError('OpenCV failed to load. Inpainting unavailable.');
+        }
+      }, 150);
+    }
+
+    // responsiveness: fit canvases on resize
+    window.addEventListener('resize', ()=>{ try{ fitCanvasToContainer(); }catch(e){} });
+
+    // helper hide messages
+    function hideMessages(){ errorBox.style.display='none'; successBox.style.display='none'; }
+
+    // initial UI state
+    brushBtn.classList.add('active');
+
+    // Small accessibility: keyboard listeners
+    document.addEventListener('keydown', (e)=>{
+      if(e.key === 'b') { tool='brush'; brushBtn.classList.add('active'); eraserBtn.classList.remove('active'); }
+      if(e.key === 'e') { tool='eraser'; eraserBtn.classList.add('active'); brushBtn.classList.remove('active'); }
+    });
+
+  })();
+  </script>
 </body>
 </html>
